@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales Route Tracker</title>
+    <style>
+        /* --- CSS Styling & Variables --- */
+        :root {
+            --primary-color: #0056b3;
+            --secondary-color: #f4f7f6;
+            --text-color: #333;
+            --border-color: #ddd;
+            --danger-color: #dc3545;
+            --success-color: #28a745;
+            --nav-bg: #fff;
+            --card-bg: #fff;
+            --body-bg: #eef2f5;
+            --input-bg: #fff;
+        }
+
+        /* --- Dark Mode Theme Variables --- */
+        .dark-mode {
+            --primary-color: #4da3ff;
+            --secondary-color: #2c3e50;
+            --text-color: #f1f1f1;
+            --border-color: #444;
+            --danger-color: #ff6b6b;
+            --success-color: #51cf66;
+            --nav-bg: #1a252f;
+            --card-bg: #1e2b3c;
+            --body-bg: #121a21;
+            --input-bg: #2c3e50;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--body-bg);
+            color: var(--text-color);
+            padding: 15px;
+            padding-bottom: 80px; 
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        h1, h2, h3 {
+            text-align: center;
+            margin-bottom: 15px;
+            color: var(--primary-color);
+        }
+
+        /* --- Mobile Bottom Navigation Bar Styles --- */
+        .navbar {
+            display: flex;
+            background: var(--nav-bg);
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.2);
+            z-index: 1000;
+            flex-wrap: nowrap; 
+            overflow-x: auto;
+        }
+
+        .nav-btn {
+            flex: 1;
+            padding: 15px 5px;
+            text-align: center;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 0.85em; 
+            font-weight: bold;
+            color: var(--text-color);
+            transition: background 0.3s, color 0.3s;
+            border-radius: 0;
+            min-width: 70px;
+        }
+
+        .nav-btn:hover { background: var(--secondary-color); }
+        .nav-btn.active { background: var(--primary-color); color: #fff; }
+
+        /* --- Section Hiding Logic --- */
+        .section { display: none; }
+        .section.active { display: block; animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* Card styles */
+        .card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            transition: background 0.3s;
+        }
+
+        /* Form styling */
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: 600; font-size: 0.9em; }
+        input, select, textarea { 
+            width: 100%; 
+            padding: 10px; 
+            border: 1px solid var(--border-color); 
+            border-radius: 4px; 
+            font-size: 1em; 
+            background: var(--input-bg);
+            color: var(--text-color);
+        }
+        textarea { resize: vertical; height: 60px; }
+        input[readonly] { background-color: var(--secondary-color); font-weight: bold; color: var(--danger-color); }
+
+        /* Button styles */
+        button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            color: #fff;
+            background-color: var(--primary-color);
+            transition: opacity 0.3s;
+        }
+
+        button:hover { opacity: 0.8; }
+        button.btn-cancel { background-color: #6c757d; margin-left: 10px; display: none; }
+        .btn-edit { background-color: #ffc107; color: #000; padding: 5px 10px; font-size: 0.9em; }
+        .btn-delete { background-color: var(--danger-color); padding: 5px 10px; font-size: 0.9em; }
+
+        /* Summary Dashboard */
+        .summary-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-bottom: 15px; }
+        .summary-box { background: var(--secondary-color); padding: 15px; border-radius: 6px; text-align: center; border: 1px solid var(--border-color); }
+        .summary-box h4 { margin-bottom: 5px; font-size: 0.9em; color: var(--text-color); opacity: 0.8; }
+        .summary-box span { font-size: 1.5em; font-weight: bold; color: var(--primary-color); }
+
+        /* Table & Filters styling */
+        .filters { display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap; }
+        .filters input, .filters select { flex: 1; min-width: 140px; }
+        
+        .table-responsive { max-height: 55vh; overflow-y: auto; border: 1px solid var(--border-color); border-radius: 4px; }
+        table { width: 100%; border-collapse: collapse; white-space: nowrap; }
+        th, td { padding: 12px; border-bottom: 1px solid var(--border-color); text-align: left; vertical-align: top; }
+        thead th { position: sticky; top: 0; background-color: var(--secondary-color); z-index: 10; box-shadow: 0 2px 2px -1px rgba(0,0,0,0.1); }
+
+        .wrap-text { white-space: normal; word-wrap: break-word; min-width: 180px; }
+        
+        /* --- Details Toggle Styling --- */
+        .toggle-btn { cursor: pointer; color: var(--primary-color); font-size: 0.85em; margin-top: 6px; font-weight: bold; display: inline-block; user-select: none; }
+        .item-details { 
+            display: none; 
+            margin-top: 8px; 
+            color: var(--text-color); 
+            font-size: 0.85em; 
+            line-height: 1.4; 
+            white-space: pre-wrap; 
+            background: var(--secondary-color); 
+            padding: 8px; 
+            border-radius: 4px; 
+            border: 1px solid var(--border-color);
+        }
+        .item-details.show { display: block; animation: fadeIn 0.2s ease-in-out; }
+
+        .actions { display: flex; gap: 5px; }
+
+        /* --- Settings Specific Styles --- */
+        .settings-row { display: flex; justify-content: space-between; align-items: center; padding: 15px 0; border-bottom: 1px solid var(--border-color); }
+        .settings-row:last-child { border-bottom: none; }
+        
+        /* Danger Zone */
+        .danger-zone { border: 2px dashed var(--danger-color); padding: 20px; border-radius: 8px; background-color: rgba(220, 53, 69, 0.05); margin-top: 20px; text-align: center; }
+        .danger-zone h3 { color: var(--danger-color); margin-bottom: 10px; }
+        .danger-zone p { margin-bottom: 15px; font-size: 0.9em; opacity: 0.8; }
+
+        /* Toggle Switch */
+        .switch { position: relative; display: inline-block; width: 50px; height: 24px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 24px; }
+        .slider:before { position: absolute; content: ""; height: 16px; width: 16px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--primary-color); }
+        input:checked + .slider:before { transform: translateX(26px); }
+
+        @media (max-width: 600px) {
+            body { padding: 10px; padding-bottom: 70px; }
+            .card { padding: 15px; }
+            .nav-btn { padding: 12px 2px; font-size: 0.75em; } 
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Sales Route Tracker</h1>
+
+        <div id="dashboard" class="section active">
+            <div class="card">
+                <h2>Dashboard Overview</h2>
+                <div class="summary-grid">
+                    <div class="summary-box">
+                        <h4>Total Shops</h4>
+                        <span id="total-shops">0</span>
+                    </div>
+                    <div class="summary-box">
+                        <h4>Total Pending</h4>
+                        ₹<span id="total-pending">0.00</span>
+                    </div>
+                    <div class="summary-box">
+                        <h4>Total Orders</h4>
+                        <span id="total-orders">0</span>
+                    </div>
+                    <div class="summary-box">
+                        <h4>Total Sales Amount</h4>
+                        ₹<span id="total-sales">0.00</span>
+                    </div>
+                </div>
+                <h3 style="font-size: 1.1em; text-align: left; margin-top: 10px;">Route-wise Pending Summary</h3>
+                <div class="summary-grid" id="route-summary-container"></div>
+            </div>
+        </div>
+
+        <div id="add-shop" class="section">
+            <div class="card">
+                <h2 id="form-title">Add New Garage / Shop</h2>
+                <form id="shop-form">
+                    <input type="hidden" id="shop-id">
+                    <div class="form-group"><label>Shop Name *</label><input type="text" id="shop-name" required></div>
+                    <div class="form-group"><label>Owner Name</label><input type="text" id="owner-name"></div>
+                    <div class="form-group"><label>Phone</label><input type="tel" id="phone"></div>
+                    
+                    <div class="form-group">
+                        <label>Route</label>
+                        <select id="route"></select> </div>
+                    
+                    <div class="form-group"><label>Address</label><input type="text" id="address"></div>
+                    <div class="form-group"><label>Initial Pending Amount (₹)</label><input type="number" id="pending-amount" step="0.01" value="0"></div>
+                    <div class="form-group"><label>Notes</label><textarea id="notes"></textarea></div>
+                    <div style="display: flex;">
+                        <button type="submit" id="save-btn">Save Shop</button>
+                        <button type="button" id="cancel-btn" class="btn-cancel" onclick="resetForm()">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div id="directory" class="section">
+            <div class="card">
+                <h2>Shops Directory</h2>
+                <div class="filters">
+                    <input type="text" id="search-filter" placeholder="Search Shop or Owner..." onkeyup="renderTable()">
+                    <select id="route-filter" onchange="renderTable()"></select> </div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr><th>Shop Name</th><th>Route</th><th>Owner/Phone</th><th>Pending</th><th>Actions</th></tr>
+                        </thead>
+                        <tbody id="table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="orders" class="section">
+            <div class="card">
+                <h2>Log a New Order</h2>
+                <form id="order-form">
+                    <input type="hidden" id="order-id">
+                    <div class="form-group"><label>Order Date *</label><input type="date" id="order-date" required></div>
+                    <div class="form-group">
+                        <label>Filter by Route</label>
+                        <select id="order-route-filter" onchange="updateShopDropdown()"></select> </div>
+                    <div class="form-group">
+                        <label>Select Shop *</label>
+                        <input list="order-shop-options" id="order-shop-input" placeholder="Type to search..." required>
+                        <datalist id="order-shop-options"></datalist>
+                    </div>
+                    <div class="form-group"><label>Total Amount (₹)</label><input type="number" id="order-total" step="0.01" oninput="calculateDue()"></div>
+                    <div class="form-group"><label>Paid Now (₹)</label><input type="number" id="order-paid" step="0.01" oninput="calculateDue()"></div>
+                    <div class="form-group"><label>Due (₹)</label><input type="number" id="order-due" step="0.01" readonly></div>
+                    <div class="form-group"><label>Details</label><textarea id="order-details"></textarea></div>
+                    <div style="display: flex;">
+                        <button type="submit" id="save-order-btn">Save Order</button>
+                        <button type="button" id="cancel-order-btn" class="btn-cancel" onclick="resetOrderForm()">Cancel</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>Order History</h2>
+                <div class="filters">
+                    <input type="date" id="history-date-filter" onchange="renderOrders()">
+                    <select id="history-route-filter" onchange="renderOrders()"></select> 
+                    <input type="text" id="history-shop-filter" placeholder="Search Shop, Owner, or Items..." onkeyup="renderOrders()">
+                </div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr><th>Date</th><th>Shop</th><th>Total</th><th>Paid</th><th>Due</th><th>Actions</th></tr>
+                        </thead>
+                        <tbody id="orders-table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="settings" class="section">
+            <div class="card">
+                <h2>App Settings</h2>
+
+                <div class="settings-row">
+                    <div>
+                        <strong>Dark Mode</strong>
+                        <div style="color: #888; font-size: 0.85em; margin-top: 4px;">Switch to a darker theme to save battery and eye strain.</div>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="theme-toggle" onchange="toggleTheme()">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="settings-row">
+                    <div>
+                        <strong>Data Management</strong>
+                        <div style="color: #888; font-size: 0.85em; margin-top: 4px;">Export, backup, or import your data.</div>
+                    </div>
+                    <div style="display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end;">
+                        <button onclick="exportData()" style="background:#28a745; font-size: 0.8em; padding: 8px;">Export</button>
+                        <button onclick="copyData()" style="background:#17a2b8; font-size: 0.8em; padding: 8px;">Copy</button>
+                        <button onclick="document.getElementById('file-upload').click()" style="background:#ffc107; color:#000; font-size: 0.8em; padding: 8px;">Import</button>
+                        <input type="file" id="file-upload" style="display: none;" accept=".json" onchange="importData(event)">
+                    </div>
+                </div>
+
+                <div class="settings-row" style="flex-direction: column; align-items: flex-start;">
+                    <strong style="margin-bottom: 10px;">Manage Route Names</strong>
+                    <div style="display: flex; gap: 10px; width: 100%; margin-bottom: 10px;">
+                        <input type="text" id="new-route-name" placeholder="New Route Name">
+                        <button onclick="addRoute()">Add</button>
+                    </div>
+                    <div id="route-list-container" style="width: 100%; display: flex; flex-wrap: wrap; gap: 5px;">
+                        </div>
+                </div>
+
+                <div class="danger-zone">
+                    <h3>Danger Zone</h3>
+                    <p>This action will permanently delete all Shops, Orders, and Settings. This cannot be undone.</p>
+                    <button class="btn-delete" style="font-size: 1em; padding: 10px 20px;" onclick="deleteAllData()">Reset & Delete All Data</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="navbar">
+        <button class="nav-btn active" id="nav-dashboard" onclick="showSection('dashboard')">Dashboard</button>
+        <button class="nav-btn" id="nav-add-shop" onclick="showSection('add-shop')">Add Shop</button>
+        <button class="nav-btn" id="nav-directory" onclick="showSection('directory')">Directory</button>
+        <button class="nav-btn" id="nav-orders" onclick="showSection('orders')">Orders</button>
+        <button class="nav-btn" id="nav-settings" onclick="showSection('settings')">Settings</button>
+    </div>
+
+    <script>
+        /* --- Initialization & State --- */
+        let shops = JSON.parse(localStorage.getItem('sales_route_shops')) || [];
+        let ordersList = JSON.parse(localStorage.getItem('sales_route_orders')) || []; 
+        let routes = JSON.parse(localStorage.getItem('sales_route_routes')) || ["North Route", "South Route", "East Route", "West Route", "Central Route"];
+        let isDarkMode = localStorage.getItem('sales_route_theme') === 'dark';
+
+        // DOM Elements
+        const form = document.getElementById('shop-form');
+        const orderForm = document.getElementById('order-form');
+        document.getElementById('order-date').valueAsDate = new Date();
+
+        // Boot up
+        initTheme();
+        renderRoutes();
+        updateDashboard();
+        renderTable();
+        renderOrders();
+
+        /* --- Navigation Logic --- */
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(sectionId).classList.add('active');
+            document.getElementById('nav-' + sectionId).classList.add('active');
+
+            if (sectionId === 'orders') {
+                const isEditing = !!document.getElementById('order-id').value;
+                updateShopDropdown(isEditing); 
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' }); 
+        }
+
+        /* --- Settings Functions --- */
+        
+        // Theme
+        function initTheme() {
+            if (isDarkMode) {
+                document.body.classList.add('dark-mode');
+                document.getElementById('theme-toggle').checked = true;
+            }
+        }
+
+        function toggleTheme() {
+            isDarkMode = document.getElementById('theme-toggle').checked;
+            if (isDarkMode) {
+                document.body.classList.add('dark-mode');
+                localStorage.setItem('sales_route_theme', 'dark');
+            } else {
+                document.body.classList.remove('dark-mode');
+                localStorage.setItem('sales_route_theme', 'light');
+            }
+        }
+
+        // Routes
+        function renderRoutes() {
+            const selects = ['route', 'route-filter', 'order-route-filter', 'history-route-filter'];
+            selects.forEach(id => {
+                const el = document.getElementById(id);
+                const currentValue = el.value;
+                el.innerHTML = '';
+                if(id.includes('filter')) el.innerHTML = '<option value="All">All Routes</option>';
+                
+                routes.forEach(r => {
+                    const option = document.createElement('option');
+                    option.value = r; option.textContent = r;
+                    el.appendChild(option);
+                });
+                if(routes.includes(currentValue)) el.value = currentValue;
+            });
+
+            const container = document.getElementById('route-list-container');
+            container.innerHTML = '';
+            routes.forEach((r, index) => {
+                container.innerHTML += `<span style="background: var(--secondary-color); padding: 5px 10px; border-radius: 4px; border: 1px solid var(--border-color); display:flex; align-items:center; gap:5px;">
+                    ${r} <span style="color:var(--danger-color); font-weight:bold; cursor:pointer;" onclick="deleteRoute(${index})">&times;</span>
+                </span>`;
+            });
+            updateShopDropdown();
+        }
+
+        function addRoute() {
+            const val = document.getElementById('new-route-name').value.trim();
+            if(val && !routes.includes(val)) {
+                routes.push(val);
+                localStorage.setItem('sales_route_routes', JSON.stringify(routes));
+                document.getElementById('new-route-name').value = '';
+                renderRoutes();
+            }
+        }
+
+        function deleteRoute(index) {
+            if(confirm(`Remove route "${routes[index]}"? (Shops in this route will keep the name until edited)`)) {
+                routes.splice(index, 1);
+                localStorage.setItem('sales_route_routes', JSON.stringify(routes));
+                renderRoutes();
+            }
+        }
+
+        // Data Management
+        function exportData() {
+            const data = { shops, ordersList, routes };
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `SalesRoute_Backup_${new Date().toISOString().slice(0,10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function copyData() {
+            const data = { shops, ordersList, routes };
+            navigator.clipboard.writeText(JSON.stringify(data)).then(() => {
+                alert("Data copied to clipboard!");
+            });
+        }
+
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if(data.shops && data.ordersList) {
+                        localStorage.setItem('sales_route_shops', JSON.stringify(data.shops));
+                        localStorage.setItem('sales_route_orders', JSON.stringify(data.ordersList));
+                        if(data.routes) localStorage.setItem('sales_route_routes', JSON.stringify(data.routes));
+                        alert("Data imported successfully! Reloading...");
+                        location.reload();
+                    } else {
+                        alert("Invalid file format.");
+                    }
+                } catch(err) { alert("Error reading file."); }
+            };
+            reader.readAsText(file);
+        }
+
+        // Danger Zone
+        function deleteAllData() {
+            if (confirm("⚠️ WARNING: This will delete ALL shops, orders, and custom settings.\n\nAre you absolutely sure?")) {
+                if (confirm("FINAL CHECK: There is no going back. Proceed with deletion?")) {
+                    localStorage.removeItem('sales_route_shops');
+                    localStorage.removeItem('sales_route_orders');
+                    localStorage.removeItem('sales_route_routes');
+                    localStorage.removeItem('sales_route_theme');
+                    alert("All data wiped. Reloading app.");
+                    location.reload();
+                }
+            }
+        }
+
+        /* --- Core App Logic --- */
+
+        function getShopTotalPending(shopId) {
+            const shop = shops.find(s => s.id === shopId);
+            if (!shop) return 0;
+            const initialPending = shop.pending || 0;
+            const ordersDue = ordersList.filter(o => o.shopId === shopId).reduce((sum, order) => {
+                return sum + (order.due !== undefined ? order.due : (order.amount || 0));
+            }, 0);
+            return initialPending + ordersDue;
+        }
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault(); 
+            const idInput = document.getElementById('shop-id').value;
+            const shopData = {
+                id: idInput ? parseInt(idInput) : Date.now(), 
+                name: document.getElementById('shop-name').value.trim(),
+                owner: document.getElementById('owner-name').value.trim(),
+                phone: document.getElementById('phone').value.trim(),
+                route: document.getElementById('route').value,
+                address: document.getElementById('address').value.trim(),
+                pending: parseFloat(document.getElementById('pending-amount').value) || 0,
+                notes: document.getElementById('notes').value.trim()
+            };
+
+            if (idInput) {
+                const index = shops.findIndex(s => s.id === parseInt(idInput));
+                if (index !== -1) shops[index] = shopData;
+            } else {
+                shops.push(shopData);
+            }
+
+            saveToLocalStorage(); resetForm(); updateDashboard(); renderTable(); updateShopDropdown(); showSection('directory');
+        });
+
+        function calculateDue() {
+            const total = parseFloat(document.getElementById('order-total').value) || 0;
+            const paid = parseFloat(document.getElementById('order-paid').value) || 0;
+            document.getElementById('order-due').value = (total - paid).toFixed(2);
+        }
+
+        orderForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const shopNameInput = document.getElementById('order-shop-input').value.trim();
+            const shop = shops.find(s => s.name === shopNameInput);
+            
+            if (!shop) return alert("Please select a valid shop from the drop-down list.");
+
+            const totalAmount = parseFloat(document.getElementById('order-total').value) || 0;
+            const paidAmount = parseFloat(document.getElementById('order-paid').value) || 0;
+            const orderIdInput = document.getElementById('order-id').value;
+
+            const orderData = {
+                id: orderIdInput ? parseInt(orderIdInput) : Date.now(),
+                date: document.getElementById('order-date').value,
+                shopId: shop.id,
+                total: totalAmount,
+                paid: paidAmount,
+                due: totalAmount - paidAmount,
+                details: document.getElementById('order-details').value.trim()
+            };
+
+            if (orderIdInput) {
+                const index = ordersList.findIndex(o => o.id === parseInt(orderIdInput));
+                if (index !== -1) ordersList[index] = orderData;
+            } else {
+                ordersList.push(orderData);
+            }
+
+            saveToLocalStorage(); resetOrderForm(); updateDashboard(); renderTable(); renderOrders();
+            alert(orderIdInput ? "Order updated!" : "Order saved!");
+        });
+
+        window.toggleShopDetails = function(shopId) {
+            const detailsDiv = document.getElementById(`shop-details-${shopId}`);
+            const iconSpan = document.getElementById(`shop-icon-${shopId}`);
+            if (detailsDiv.classList.contains('show')) {
+                detailsDiv.classList.remove('show');
+                iconSpan.textContent = '▶';
+            } else {
+                detailsDiv.classList.add('show');
+                iconSpan.textContent = '▼';
+            }
+        };
+
+        // ENHANCED DIRECTORY RENDER (Shop + Owner Search)
+        function renderTable() {
+            const searchText = document.getElementById('search-filter').value.toLowerCase();
+            const routeFilter = document.getElementById('route-filter').value;
+            const tb = document.getElementById('table-body');
+            
+            const filteredShops = shops.filter(shop => {
+                const nameMatch = shop.name.toLowerCase().includes(searchText);
+                const ownerMatch = (shop.owner || "").toLowerCase().includes(searchText);
+                const routeMatch = (routeFilter === 'All' || shop.route === routeFilter);
+                return (nameMatch || ownerMatch) && routeMatch;
+            });
+
+            tb.innerHTML = '';
+            if (filteredShops.length === 0) return tb.innerHTML = '<tr><td colspan="5" style="text-align:center;">No shops found.</td></tr>';
+
+            filteredShops.forEach(shop => {
+                let extraInfo = [];
+                if (shop.address) extraInfo.push(`<strong>Address:</strong> ${shop.address}`);
+                if (shop.notes) extraInfo.push(`<strong>Notes:</strong> ${shop.notes}`);
+                
+                let detailsHTML = '';
+                if (extraInfo.length > 0) {
+                    detailsHTML = `
+                        <br>
+                        <div class="toggle-btn" onclick="toggleShopDetails(${shop.id})">
+                            <span id="shop-icon-${shop.id}">▶</span> View Details
+                        </div>
+                        <div class="item-details" id="shop-details-${shop.id}">${extraInfo.join('<br>')}</div>
+                    `;
+                }
+
+                let phoneHTML = shop.phone 
+                    ? `<a href="tel:${shop.phone}" style="color:var(--primary-color); text-decoration:none; font-weight:bold;">${shop.phone}</a>` 
+                    : '';
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="wrap-text">
+                        <strong>${shop.name}</strong>
+                        ${detailsHTML}
+                    </td>
+                    <td>${shop.route}</td>
+                    <td>${shop.owner ? shop.owner + '<br>' : ''} <small>${phoneHTML}</small></td>
+                    <td><strong style="color:var(--danger-color);">₹${getShopTotalPending(shop.id).toFixed(2)}</strong></td>
+                    <td class="actions">
+                        <button class="btn-edit" onclick="editShop(${shop.id})">Edit</button>
+                        <button class="btn-delete" onclick="deleteShop(${shop.id})">Delete</button>
+                    </td>`;
+                tb.appendChild(tr);
+            });
+        }
+
+        window.toggleDetails = function(orderId) {
+            const detailsDiv = document.getElementById(`details-${orderId}`);
+            const iconSpan = document.getElementById(`icon-${orderId}`);
+            if (detailsDiv.classList.contains('show')) {
+                detailsDiv.classList.remove('show');
+                iconSpan.textContent = '▶';
+            } else {
+                detailsDiv.classList.add('show');
+                iconSpan.textContent = '▼';
+            }
+        };
+
+        // ENHANCED ORDER HISTORY RENDER (Shop + Owner + Details Search)
+        function renderOrders() {
+            const dateFilter = document.getElementById('history-date-filter').value;
+            const routeFilter = document.getElementById('history-route-filter').value;
+            const shopFilter = document.getElementById('history-shop-filter').value.toLowerCase();
+            const ob = document.getElementById('orders-table-body');
+
+            let filteredOrders = ordersList.filter(order => {
+                const shop = shops.find(s => s.id === order.shopId);
+                const dateMatch = !dateFilter || order.date === dateFilter;
+                const routeMatch = routeFilter === 'All' || (shop && shop.route === routeFilter);
+                
+                // Detailed Search Logic
+                const shopNameMatch = shop && shop.name.toLowerCase().includes(shopFilter);
+                const ownerNameMatch = shop && (shop.owner || "").toLowerCase().includes(shopFilter);
+                const detailsMatch = (order.details || "").toLowerCase().includes(shopFilter);
+                
+                return dateMatch && routeMatch && (shopNameMatch || ownerNameMatch || detailsMatch);
+            }).sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            ob.innerHTML = '';
+            if (filteredOrders.length === 0) return ob.innerHTML = '<tr><td colspan="6" style="text-align:center;">No orders match.</td></tr>';
+
+            filteredOrders.forEach(order => {
+                const shop = shops.find(s => s.id === order.shopId);
+                let detailsHTML = '';
+                if (order.details && order.details.trim() !== '') {
+                    detailsHTML = `
+                        <br>
+                        <div class="toggle-btn" onclick="toggleDetails(${order.id})">
+                            <span id="icon-${order.id}">▶</span> View Items
+                        </div>
+                        <div class="item-details" id="details-${order.id}">${order.details}</div>
+                    `;
+                }
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${order.date}</td>
+                    <td class="wrap-text">
+                        <strong>${shop ? shop.name : '<em style="color:red">Deleted</em>'}</strong>
+                        ${detailsHTML}
+                    </td>
+                    <td>₹${(order.total || order.amount || 0).toFixed(2)}</td>
+                    <td style="color:var(--success-color);">₹${(order.paid || 0).toFixed(2)}</td>
+                    <td style="color:var(--danger-color);">₹${(order.due || 0).toFixed(2)}</td>
+                    <td class="actions">
+                        <button class="btn-edit" onclick="editOrder(${order.id})">Edit</button>
+                        <button class="btn-delete" onclick="deleteOrder(${order.id})">Delete</button>
+                    </td>`;
+                ob.appendChild(tr);
+            });
+        }
+
+        function updateDashboard() {
+            document.getElementById('total-shops').textContent = shops.length;
+            document.getElementById('total-orders').textContent = ordersList.length; 
+            document.getElementById('total-pending').textContent = shops.reduce((s, shop) => s + getShopTotalPending(shop.id), 0).toFixed(2);
+            document.getElementById('total-sales').textContent = ordersList.reduce((s, order) => s + (order.total || order.amount || 0), 0).toFixed(2);
+
+            const routeTotals = {};
+            shops.forEach(shop => {
+                routeTotals[shop.route] = (routeTotals[shop.route] || 0) + getShopTotalPending(shop.id);
+            });
+
+            const rc = document.getElementById('route-summary-container');
+            rc.innerHTML = Object.keys(routeTotals).length === 0 ? '<p style="color:#777; font-size:0.9em; grid-column: 1 / -1;">No route data yet.</p>' : '';
+            for (const [route, amount] of Object.entries(routeTotals)) {
+                rc.innerHTML += `<div class="summary-box" style="padding: 10px;"><h4 style="font-size: 0.8em;">${route}</h4><span style="font-size: 1.1em; color: var(--text-color);">₹${amount.toFixed(2)}</span></div>`;
+            }
+        }
+
+        function updateShopDropdown(preserveInput = false) {
+            const routeFilter = document.getElementById('order-route-filter').value;
+            const dl = document.getElementById('order-shop-options');
+            
+            if (!preserveInput) {
+                document.getElementById('order-shop-input').value = '';
+            }
+            
+            dl.innerHTML = '';
+            
+            shops.filter(shop => routeFilter === 'All' || shop.route === routeFilter)
+                 .sort((a, b) => a.name.localeCompare(b.name))
+                 .forEach(shop => {
+                     const opt = document.createElement('option');
+                     opt.value = shop.name; dl.appendChild(opt);
+                 });
+        }
+
+        function editShop(id) {
+            const shop = shops.find(s => s.id === id);
+            if (!shop) return;
+            ['id', 'name', 'phone', 'route', 'address', 'notes'].forEach(k => document.getElementById(k === 'id' ? 'shop-id' : k === 'name' ? 'shop-name' : k).value = shop[k] || '');
+            document.getElementById('owner-name').value = shop.owner || '';
+            document.getElementById('pending-amount').value = shop.pending || 0;
+            document.getElementById('form-title').textContent = "Edit Shop";
+            document.getElementById('save-btn').textContent = "Update";
+            document.getElementById('cancel-btn').style.display = "inline-block";
+            showSection('add-shop');
+        }
+
+        function deleteShop(id) {
+            if (confirm("Delete this shop?")) {
+                shops = shops.filter(s => s.id !== id);
+                saveToLocalStorage(); updateDashboard(); renderTable(); renderOrders(); updateShopDropdown();
+            }
+        }
+
+        function editOrder(id) {
+            const order = ordersList.find(o => o.id === id);
+            if (!order) return;
+            const shop = shops.find(s => s.id === order.shopId);
+            
+            document.getElementById('order-id').value = order.id;
+            
+            if (shop) {
+                document.getElementById('order-route-filter').value = shop.route;
+            } else {
+                document.getElementById('order-route-filter').value = 'All';
+            }
+            
+            showSection('orders');
+            
+            document.getElementById('order-date').value = order.date;
+            document.getElementById('order-shop-input').value = shop ? shop.name : '';
+            document.getElementById('order-total').value = order.total || order.amount || 0;
+            document.getElementById('order-paid').value = order.paid || 0;
+            document.getElementById('order-due').value = order.due || 0;
+            document.getElementById('order-details').value = order.details || '';
+            
+            document.getElementById('save-order-btn').textContent = "Update";
+            document.getElementById('cancel-order-btn').style.display = "inline-block";
+        }
+
+        function deleteOrder(id) {
+            if (confirm("Delete this order?")) {
+                ordersList = ordersList.filter(o => o.id !== id);
+                saveToLocalStorage(); updateDashboard(); renderTable(); renderOrders();
+            }
+        }
+
+        function resetForm() {
+            form.reset(); document.getElementById('shop-id').value = '';
+            document.getElementById('form-title').textContent = "Add New Garage / Shop";
+            document.getElementById('save-btn').textContent = "Save Shop";
+            document.getElementById('cancel-btn').style.display = "none";
+        }
+
+        function resetOrderForm() {
+            orderForm.reset(); document.getElementById('order-id').value = '';
+            document.getElementById('order-date').valueAsDate = new Date();
+            document.getElementById('order-due').value = '';
+            document.getElementById('order-route-filter').value = 'All';
+            updateShopDropdown();
+            document.getElementById('save-order-btn').textContent = "Save Order";
+            document.getElementById('cancel-order-btn').style.display = "none";
+        }
+
+        function saveToLocalStorage() {
+            localStorage.setItem('sales_route_shops', JSON.stringify(shops));
+            localStorage.setItem('sales_route_orders', JSON.stringify(ordersList)); 
+        }
+    </script>
+</body>
+</html>
