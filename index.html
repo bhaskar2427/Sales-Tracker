@@ -39,17 +39,15 @@
         .hide-scroll::-webkit-scrollbar { display: none; }
         .hide-scroll { -ms-overflow-style: none; scrollbar-width: none; }
         
-        /* View transition animation */
         .view-enter { animation: fadeIn 0.3s ease-out forwards; }
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(10px); }
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* Standard Mobile App Layout Settings */
         html, body { height: 100%; overflow: hidden; }
         #app-container { height: 100%; display: flex; flex-direction: column; }
-        #main-content { flex: 1; overflow-y: auto; padding-bottom: 80px; } /* Padding for bottom nav */
+        #main-content { flex: 1; overflow-y: auto; padding-bottom: 80px; } 
     </style>
 </head>
 <body class="bg-gray-50 text-gray-800 dark:bg-gray-900 dark:text-gray-100 transition-colors duration-200">
@@ -72,25 +70,32 @@
             
             <!-- VIEW: Dashboard -->
             <div id="view-dashboard" class="app-view space-y-4">
+                <div id="dash-alerts"></div>
                 <div class="grid grid-cols-2 gap-3">
                     <div class="bg-white dark:bg-gray-800 p-4 rounded-xl shadow border border-gray-100 dark:border-gray-700">
-                        <p class="text-xs text-gray-500 dark:text-gray-400 font-semibold uppercase">Total Sales</p>
+                        <p class="text-[11px] text-gray-500 dark:text-gray-400 font-semibold uppercase">Total Sales</p>
                         <p class="text-lg font-bold text-lube-600 dark:text-lube-400 mt-1" id="dash-sales">₹0</p>
                     </div>
                     <div class="bg-white dark:bg-gray-800 p-4 rounded-xl shadow border border-gray-100 dark:border-gray-700">
-                        <p class="text-xs text-gray-500 dark:text-gray-400 font-semibold uppercase">Total Dues</p>
-                        <p class="text-lg font-bold text-red-500 mt-1" id="dash-dues">₹0</p>
-                    </div>
-                    <div class="bg-white dark:bg-gray-800 p-4 rounded-xl shadow border border-gray-100 dark:border-gray-700">
-                        <p class="text-xs text-gray-500 dark:text-gray-400 font-semibold uppercase">Collections</p>
+                        <p class="text-[11px] text-gray-500 dark:text-gray-400 font-semibold uppercase">Collections</p>
                         <p class="text-lg font-bold text-green-500 mt-1" id="dash-collections">₹0</p>
                     </div>
                     <div class="bg-white dark:bg-gray-800 p-4 rounded-xl shadow border border-gray-100 dark:border-gray-700">
-                        <p class="text-xs text-gray-500 dark:text-gray-400 font-semibold uppercase">Expenses</p>
+                        <p class="text-[11px] text-gray-500 dark:text-gray-400 font-semibold uppercase">Total Dues</p>
+                        <p class="text-lg font-bold text-red-500 mt-1" id="dash-dues">₹0</p>
+                    </div>
+                    <div class="bg-white dark:bg-gray-800 p-4 rounded-xl shadow border border-gray-100 dark:border-gray-700">
+                        <p class="text-[11px] text-gray-500 dark:text-gray-400 font-semibold uppercase">Cust Advances</p>
+                        <p class="text-lg font-bold text-green-500 mt-1" id="dash-advances">₹0</p>
+                    </div>
+                    <div class="bg-white dark:bg-gray-800 p-4 rounded-xl shadow border border-gray-100 dark:border-gray-700">
+                        <p class="text-[11px] text-gray-500 dark:text-gray-400 font-semibold uppercase">Expenses</p>
                         <p class="text-lg font-bold text-orange-500 mt-1" id="dash-expenses">₹0</p>
                     </div>
-                    <div class="bg-white dark:bg-gray-800 p-4 rounded-xl shadow border border-gray-100 dark:border-gray-700 col-span-2">
-                        <p class="text-xs text-gray-500 dark:text-gray-400 font-semibold uppercase">Realized Profit (Collections - Exp)</p>
+                    <div class="bg-white dark:bg-gray-800 p-4 rounded-xl shadow border border-gray-100 dark:border-gray-700">
+                        <p class="text-[11px] text-gray-500 dark:text-gray-400 font-semibold flex items-center justify-between">
+                            <span>EST. PROFIT <i class="fa-solid fa-circle-info ml-1 opacity-50" title="Calculated proportionately based on shop payments collected."></i></span>
+                        </p>
                         <p class="text-lg font-bold text-indigo-500 mt-1" id="dash-profit">₹0</p>
                     </div>
                 </div>
@@ -99,8 +104,8 @@
                     <div class="flex justify-between items-center mb-3">
                         <h3 class="font-bold text-gray-700 dark:text-gray-200 text-sm uppercase">Analytics</h3>
                         <select id="dash-chart-type" onchange="updateChart()" class="bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded p-1 text-xs outline-none">
-                            <option value="sales_profit">Sales vs Profit (7 Days)</option>
-                            <option value="col_due">Collections vs Dues (7 Days)</option>
+                            <option value="sales_profit">Sales vs Est. Profit (7 Days)</option>
+                            <option value="col_due">Collections vs Gross Dues (7 Days)</option>
                         </select>
                     </div>
                     <div style="position: relative; height: 200px; width: 100%;">
@@ -188,7 +193,7 @@
                     <h3 class="font-bold text-gray-600 dark:text-gray-300">Today's Summary</h3>
                     <div class="flex justify-between"><span>Orders:</span> <span class="font-semibold" id="rd-orders">₹0</span></div>
                     <div class="flex justify-between"><span>Collections:</span> <span class="font-semibold text-green-500" id="rd-collections">₹0</span></div>
-                    <div class="flex justify-between"><span>Total Outstanding Dues:</span> <span class="font-semibold text-red-500" id="rd-dues">₹0</span></div>
+                    <div class="flex justify-between"><span>Gross Outstanding Dues:</span> <span class="font-semibold text-red-500" id="rd-dues">₹0</span></div>
                 </div>
                 <h3 class="font-bold mt-4">Shops on this Route</h3>
                 <div id="list-route-shops" class="space-y-2"></div>
@@ -280,12 +285,21 @@
         </nav>
     </div>
 
-    <!-- Overlay -->
     <div id="modal-overlay" class="fixed inset-0 bg-black bg-opacity-50 z-30 hidden backdrop-blur-sm transition-opacity" onclick="closeAllModals()"></div>
 
-    <!-- Modals Container -->
     <div id="modals-container" class="fixed inset-0 z-40 hidden pointer-events-none flex items-center justify-center p-4">
         
+        <!-- Shop Details Modal -->
+        <div id="modal-shop-details" class="modal-card bg-white dark:bg-gray-800 w-full max-w-md rounded-2xl shadow-xl pointer-events-auto hidden flex flex-col self-start sm:self-center mt-8 sm:mt-0 max-h-[85vh] overflow-hidden">
+            <div class="p-4 border-b dark:border-gray-700 flex justify-between items-center flex-shrink-0 bg-white dark:bg-gray-800">
+                <h3 class="font-bold text-lg">Shop Details</h3>
+                <button onclick="closeAllModals()" class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <div class="p-4 overflow-y-auto flex-1 min-h-0" id="shop-details-content">
+                <!-- Content injected via JS -->
+            </div>
+        </div>
+
         <!-- Garage Modal -->
         <div id="modal-garage" class="modal-card bg-white dark:bg-gray-800 w-full max-w-md rounded-2xl shadow-xl pointer-events-auto hidden flex-col max-h-[90vh]">
             <div class="p-4 border-b dark:border-gray-700 flex justify-between items-center">
@@ -317,7 +331,7 @@
                     </div>
                     <div>
                         <label class="block text-gray-600 dark:text-gray-300 mb-1">Initial Due Balance (₹)</label>
-                        <input type="number" id="garage-due" step="0.01" value="0" class="w-full border dark:border-gray-600 dark:bg-gray-700 rounded-lg p-2 focus:ring-2 focus:ring-lube-500 outline-none">
+                        <input type="number" id="garage-due" step="0.01" min="0" value="0" class="w-full border dark:border-gray-600 dark:bg-gray-700 rounded-lg p-2 focus:ring-2 focus:ring-lube-500 outline-none">
                     </div>
                     <button type="submit" class="w-full bg-lube-600 text-white rounded-lg p-3 font-semibold mt-4 shadow active:scale-[0.98]">Save Shop</button>
                 </form>
@@ -355,24 +369,28 @@
                         <label class="block text-gray-600 dark:text-gray-300 mb-1">Product Name*</label>
                         <input type="text" id="product-name" required class="w-full border dark:border-gray-600 dark:bg-gray-700 rounded-lg p-2 outline-none focus:ring-2 focus:ring-lube-500">
                     </div>
+                    <div>
+                        <label class="block text-gray-600 dark:text-gray-300 mb-1">Category</label>
+                        <input type="text" id="product-cat" class="w-full border dark:border-gray-600 dark:bg-gray-700 rounded-lg p-2 outline-none focus:ring-2 focus:ring-lube-500">
+                    </div>
                     <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label class="block text-gray-600 dark:text-gray-300 mb-1">Category</label>
-                            <input type="text" id="product-cat" class="w-full border dark:border-gray-600 dark:bg-gray-700 rounded-lg p-2 outline-none focus:ring-2 focus:ring-lube-500">
-                        </div>
                         <div>
                             <label class="block text-gray-600 dark:text-gray-300 mb-1">Stock Qty</label>
                             <input type="number" id="product-stock" value="0" class="w-full border dark:border-gray-600 dark:bg-gray-700 rounded-lg p-2 outline-none focus:ring-2 focus:ring-lube-500">
+                        </div>
+                        <div>
+                            <label class="block text-gray-600 dark:text-gray-300 mb-1">Min Stock Level*</label>
+                            <input type="number" id="product-min-stock" value="5" min="0" step="1" required class="w-full border dark:border-gray-600 dark:bg-gray-700 rounded-lg p-2 outline-none focus:ring-2 focus:ring-lube-500">
                         </div>
                     </div>
                     <div class="grid grid-cols-2 gap-3">
                         <div>
                             <label class="block text-gray-600 dark:text-gray-300 mb-1">Buy Price (₹)*</label>
-                            <input type="number" id="product-buy-price" required step="0.01" class="w-full border dark:border-gray-600 dark:bg-gray-700 rounded-lg p-2 outline-none focus:ring-2 focus:ring-lube-500">
+                            <input type="number" id="product-buy-price" required step="0.01" min="0" class="w-full border dark:border-gray-600 dark:bg-gray-700 rounded-lg p-2 outline-none focus:ring-2 focus:ring-lube-500">
                         </div>
                         <div>
                             <label class="block text-gray-600 dark:text-gray-300 mb-1">Sell Price (₹)*</label>
-                            <input type="number" id="product-price" required step="0.01" class="w-full border dark:border-gray-600 dark:bg-gray-700 rounded-lg p-2 outline-none focus:ring-2 focus:ring-lube-500">
+                            <input type="number" id="product-price" required step="0.01" min="0" class="w-full border dark:border-gray-600 dark:bg-gray-700 rounded-lg p-2 outline-none focus:ring-2 focus:ring-lube-500">
                         </div>
                     </div>
                     <button type="submit" class="w-full bg-lube-600 text-white rounded-lg p-3 font-semibold mt-4 shadow active:scale-[0.98]">Save Product</button>
@@ -397,7 +415,7 @@
                         </div>
                         <div>
                             <label class="block text-gray-600 dark:text-gray-300 mb-1">Select Shop*</label>
-                            <select id="order-garage" required class="w-full border dark:border-gray-600 dark:bg-gray-700 rounded-lg p-2 outline-none focus:ring-2 focus:ring-lube-500"></select>
+                            <select id="order-garage" required class="w-full border dark:border-gray-600 dark:bg-gray-700 rounded-lg p-2 outline-none focus:ring-2 focus:ring-lube-500 disabled:opacity-50"></select>
                         </div>
                     </div>
 
@@ -415,13 +433,13 @@
                         </div>
                         <div class="grid grid-cols-2 gap-3 border-t border-gray-200 dark:border-gray-700 pt-3">
                             <div>
-                                <label class="block text-xs text-gray-600 dark:text-gray-300 mb-1">Amount Paid Now (₹)</label>
+                                <label class="block text-xs text-gray-600 dark:text-gray-300 mb-1" id="order-pay-label">Amount Paid Now (₹)</label>
                                 <input type="number" id="order-amount-paid" step="0.01" min="0" value="0" class="w-full border dark:border-gray-600 dark:bg-gray-700 rounded-lg p-2 outline-none focus:ring-2 focus:ring-lube-500">
+                                <p id="order-linked-payments" class="text-[10px] text-green-600 mt-1 hidden"></p>
                             </div>
                             <div>
                                 <label class="block text-xs text-gray-600 dark:text-gray-300 mb-1">Payment Method</label>
                                 <select id="order-pay-method" class="w-full border dark:border-gray-600 dark:bg-gray-700 rounded-lg p-2 outline-none focus:ring-2 focus:ring-lube-500">
-                                    <option value="None">None (Unpaid)</option>
                                     <option value="Cash">Cash</option>
                                     <option value="UPI">UPI</option>
                                     <option value="Bank Transfer">Bank Transfer</option>
@@ -490,14 +508,14 @@
                     </div>
                     <div>
                         <label class="block text-gray-600 dark:text-gray-300 mb-1">Amount (₹)*</label>
-                        <input type="number" id="expense-amount" required step="0.01" class="w-full border dark:border-gray-600 dark:bg-gray-700 rounded-lg p-2 outline-none focus:ring-2 focus:ring-lube-500 text-lg font-bold text-orange-600">
+                        <input type="number" id="expense-amount" required step="0.01" min="0" class="w-full border dark:border-gray-600 dark:bg-gray-700 rounded-lg p-2 outline-none focus:ring-2 focus:ring-lube-500 text-lg font-bold text-orange-600">
                     </div>
                     <button type="submit" class="w-full bg-orange-500 hover:bg-orange-600 text-white rounded-lg p-3 font-semibold shadow active:scale-[0.98]">Save Expense</button>
                 </form>
             </div>
         </div>
 
-        <!-- Factory Reset Modal -->
+        <!-- Reset Confirmation Modal -->
         <div id="modal-reset" class="modal-card bg-white dark:bg-gray-800 w-full max-w-sm rounded-2xl shadow-xl pointer-events-auto hidden flex-col text-center">
             <div class="p-6">
                 <i class="fa-solid fa-triangle-exclamation text-4xl text-red-500 mb-4"></i>
@@ -511,7 +529,7 @@
             </div>
         </div>
 
-        <!-- Confirm Modal -->
+        <!-- Generic Confirm Modal -->
         <div id="modal-confirm" class="modal-card bg-white dark:bg-gray-800 w-full max-w-sm rounded-2xl shadow-xl pointer-events-auto hidden flex-col text-center">
             <div class="p-6">
                 <i class="fa-solid fa-circle-question text-4xl text-lube-500 mb-4"></i>
@@ -519,7 +537,7 @@
                 <p class="text-sm text-gray-500 dark:text-gray-400 mb-4" id="confirm-message">Are you sure?</p>
                 <div class="flex space-x-3">
                     <button onclick="closeConfirmModal()" class="flex-1 bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-lg py-2 font-medium">Cancel</button>
-                    <button id="confirm-btn-yes" class="flex-1 bg-red-600 text-white rounded-lg py-2 font-medium shadow">Yes, Delete</button>
+                    <button id="confirm-btn-yes" class="flex-1 bg-red-600 text-white rounded-lg py-2 font-medium shadow">Yes</button>
                 </div>
             </div>
         </div>
@@ -533,7 +551,6 @@
     </div>
 
     <script>
-        // --- DATA & STATE MANAGEMENT ---
         const DB_KEY = 'lubeTrack_db';
         let db = {
             settings: { darkMode: false },
@@ -549,8 +566,60 @@
             loadData();
             applyTheme();
             navigate('dashboard', 'Dashboard');
-            // Attach event listener for dynamic total calculation in order form
             document.getElementById('order-items-container').addEventListener('input', calculateOrderTotal);
+        }
+
+        function runMigration(dataObj) {
+            ['garages', 'products', 'routes', 'orders', 'collections', 'expenses'].forEach(k => {
+                if (!Array.isArray(dataObj[k])) dataObj[k] = [];
+            });
+            if(!dataObj.settings) dataObj.settings = { darkMode: false };
+
+            dataObj.orders.forEach(o => {
+                if(!Array.isArray(o.items)) o.items = []; 
+                
+                let total = parseFloat(o.total) || 0;
+                let legacyPaid = o.amountPaid !== undefined ? parseFloat(o.amountPaid) : (o.isPaid ? total : 0);
+
+                const migId = 'col_mig_' + o.id;
+                const alreadyMigrated = dataObj.collections.some(c => c.id === migId);
+
+                if (legacyPaid > 0 && !alreadyMigrated && !o._legacyPaymentMigrated) {
+                    dataObj.collections.push({
+                        id: migId,
+                        garageId: o.garageId,
+                        orderId: o.id, 
+                        amount: legacyPaid,
+                        paymentMethod: o.paymentMethod || 'Cash',
+                        note: 'Legacy Order Payment',
+                        timestamp: o.timestamp || Date.now()
+                    });
+                }
+                
+                o._legacyPaymentMigrated = true;
+                
+                o.items.forEach(i => {
+                    i.price = parseFloat(i.price)||0;
+                    i.buyPrice = parseFloat(i.buyPrice)||0;
+                    i.qty = parseInt(i.qty)||0;
+                });
+                o.totalProfit = o.totalProfit !== undefined ? parseFloat(o.totalProfit) : o.items.reduce((sum, item) => sum + ((item.price - item.buyPrice) * item.qty), 0);
+            });
+
+            dataObj.garages = dataObj.garages.map(g => ({ ...g, initialDue: parseFloat(g.initialDue) || 0 }));
+            
+            dataObj.products = dataObj.products.map(p => {
+                let parsedMinStock = parseInt(p.minStock, 10);
+                return { 
+                    ...p, 
+                    buyPrice: parseFloat(p.buyPrice) || 0, 
+                    stock: parseInt(p.stock)||0, 
+                    minStock: (!isNaN(parsedMinStock) && parsedMinStock >= 0) ? parsedMinStock : 5 
+                };
+            });
+            dataObj.collections = dataObj.collections.map(c => ({ ...c, amount: parseFloat(c.amount) || 0 }));
+
+            return dataObj;
         }
 
         function loadData() {
@@ -558,64 +627,52 @@
             if (data) {
                 try {
                     let parsed = JSON.parse(data);
-                    
-                    if (parsed.garages) {
-                        parsed.garages = parsed.garages.map(g => ({ ...g, initialDue: parseFloat(g.initialDue) || 0, ownerName: g.ownerName || '' }));
-                    }
-                    if (parsed.products) {
-                        parsed.products = parsed.products.map(p => ({ ...p, buyPrice: parseFloat(p.buyPrice) || 0 }));
-                    }
-                    if (parsed.collections) {
-                        parsed.collections = parsed.collections.map(c => ({
-                            ...c,
-                            amount: parseFloat(c.amount) || 0,
-                            paymentMethod: c.paymentMethod || 'Cash',
-                            note: c.note || ''
-                        }));
-                    }
-                    if (parsed.orders) {
-                        parsed.orders = parsed.orders.map(o => {
-                            let total = parseFloat(o.total) || 0;
-                            // Migrate legacy isPaid boolean into ledger values safely
-                            let amountPaid = o.amountPaid !== undefined ? parseFloat(o.amountPaid) : (o.isPaid ? total : 0);
-                            let outstandingAmount = o.outstandingAmount !== undefined ? parseFloat(o.outstandingAmount) : (total - amountPaid);
-                            let paymentStatus = o.paymentStatus || (outstandingAmount <= 0 ? 'Paid' : (amountPaid > 0 ? 'Partial' : 'Unpaid'));
-                            let paymentMethod = o.paymentMethod || (amountPaid > 0 ? 'Cash' : 'None');
-                            
-                            let items = o.items.map(i => ({...i, price: parseFloat(i.price)||0, buyPrice: parseFloat(i.buyPrice)||0, qty: parseInt(i.qty)||0}));
-                            let totalProfit = o.totalProfit !== undefined ? parseFloat(o.totalProfit) : items.reduce((sum, item) => sum + ((item.price - item.buyPrice) * item.qty), 0);
-                            
-                            return {
-                                ...o,
-                                total,
-                                amountPaid,
-                                outstandingAmount,
-                                paymentStatus,
-                                paymentMethod,
-                                items,
-                                totalProfit
-                            };
-                        });
-                    }
-
-                    db = { ...db, ...parsed };
+                    db = runMigration(parsed);
+                    saveData(true); 
                 } catch (e) {
-                    console.error("Failed to parse LocalStorage data", e);
-                    showToast("Error loading some historical data", "error");
+                    console.error("Data load failed", e);
+                    showToast("Failed to load local data safely.", "error");
                 }
             }
         }
 
-        function saveData() {
-            localStorage.setItem(DB_KEY, JSON.stringify(db));
-            renderCurrentView(); // Refresh UI on data change
+        function validateSchema(data) {
+            if(!data || typeof data !== 'object') return false;
+            const arrays = ['garages', 'products', 'routes', 'orders', 'collections', 'expenses'];
+            for(let key of arrays) {
+                if(data[key] && !Array.isArray(data[key])) return false;
+            }
+            if(data.orders && !data.orders.every(o => o.id && o.garageId)) return false;
+            if(data.collections && !data.collections.every(c => c.id && c.garageId && typeof parseFloat(c.amount) === 'number' && isFinite(parseFloat(c.amount)))) return false;
+            return true;
         }
 
-        // --- UTILS ---
-        const generateId = () => '_' + Math.random().toString(36).substr(2, 9);
+        const generateId = () => '_' + Date.now().toString(36) + Math.random().toString(36).substr(2, 9);
         const formatMoney = (amount) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(amount || 0);
         const formatDate = (ts) => new Date(ts).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+        const deepClone = (obj) => JSON.parse(JSON.stringify(obj));
         
+        const esc = (str) => {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        };
+
+        const formatWA = (phone) => {
+            if (!phone) return null;
+            let p = phone.replace(/\D/g, ''); 
+            if (p.length === 11 && p.startsWith('0')) p = p.substring(1);
+            if (p.length === 12 && p.startsWith('91')) p = p.substring(2);
+            if (p.length === 10 && /^[6-9]\d{9}$/.test(p)) {
+                return '91' + p;
+            }
+            return null; 
+        };
+
         let toastTimeout;
         function showToast(msg, type = 'success') {
             const toast = document.getElementById('toast');
@@ -629,9 +686,6 @@
             } else if (type === 'error') {
                 toast.classList.add('bg-red-600', 'text-white');
                 icon.className = 'fa-solid fa-circle-exclamation mr-2';
-            } else {
-                toast.classList.add('bg-gray-800', 'text-white');
-                icon.className = 'fa-solid fa-info-circle mr-2';
             }
 
             clearTimeout(toastTimeout);
@@ -662,37 +716,22 @@
             closeConfirmModal();
         });
 
-        // --- NAVIGATION & UI ROUTING ---
-        let currentView = 'dashboard';
-
         function navigate(viewId, title) {
             currentView = viewId;
             document.getElementById('header-title').innerText = title;
-            
-            // Hide all views
             document.querySelectorAll('.app-view').forEach(v => {
                 v.classList.add('hidden');
                 v.classList.remove('view-enter');
             });
-            
-            // Show target view
             const target = document.getElementById('view-' + viewId);
             if(target) {
                 target.classList.remove('hidden');
-                // Trigger reflow for animation
                 void target.offsetWidth; 
                 target.classList.add('view-enter');
             }
-
-            // Update Bottom Nav state
             document.querySelectorAll('.nav-btn').forEach(btn => {
-                if(btn.dataset.target === viewId || (viewId !== 'dashboard' && viewId !== 'garages' && viewId !== 'orders' && btn.dataset.target === 'more')) {
-                    btn.setAttribute('data-active', 'true');
-                } else {
-                    btn.setAttribute('data-active', 'false');
-                }
+                btn.setAttribute('data-active', (btn.dataset.target === viewId || (viewId !== 'dashboard' && viewId !== 'garages' && viewId !== 'orders' && btn.dataset.target === 'more')) ? 'true' : 'false');
             });
-
             renderCurrentView();
         }
 
@@ -705,70 +744,122 @@
                 case 'orders': renderOrders(); break;
                 case 'collections': renderCollections(); break;
                 case 'expenses': renderExpenses(); break;
-                case 'route-details': /* Handled explicitly */ break;
             }
         }
 
-        // --- DYNAMIC CALCULATIONS ---
+        function saveData(silent = false) {
+            try {
+                localStorage.setItem(DB_KEY, JSON.stringify(db));
+                if(!silent) renderCurrentView();
+                return true;
+            } catch (e) {
+                console.error("Storage failed", e);
+                if(!silent) showToast("Save failed! Storage limit reached or error.", "error");
+                return false;
+            }
+        }
+
         function getGarageDue(garageId) {
             const garage = db.garages.find(g => g.id === garageId);
             if (!garage) return 0;
             
-            // Financial Ledger Rule: Due = Initial Due + Sum(Order Outstanding) - Sum(Standalone Collections)
-            let due = parseFloat(garage.initialDue) || 0;
+            let balance = parseFloat(garage.initialDue) || 0;
+            const shopOrders = db.orders.filter(o => o.garageId === garageId);
+            const shopColls = db.collections.filter(c => c.garageId === garageId);
             
-            const orders = db.orders.filter(o => o.garageId === garageId);
-            due += orders.reduce((sum, o) => sum + (parseFloat(o.outstandingAmount) || 0), 0);
+            balance += shopOrders.reduce((sum, o) => sum + (parseFloat(o.total) || 0), 0);
+            balance -= shopColls.reduce((sum, c) => sum + (parseFloat(c.amount) || 0), 0);
             
-            const collections = db.collections.filter(c => c.garageId === garageId);
-            due -= collections.reduce((sum, c) => sum + (parseFloat(c.amount) || 0), 0);
-            
-            return due;
+            return balance; 
         }
 
-        // --- DASHBOARD RENDERER ---
+        function getOrdersWithDynamicStatus() {
+            let enrichedOrders = [];
+            db.garages.forEach(g => {
+                const gOrders = db.orders.filter(o => o.garageId === g.id).sort((a,b) => a.timestamp - b.timestamp);
+                
+                let pool = db.collections
+                            .filter(c => c.garageId === g.id && !c.orderId)
+                            .reduce((sum, c) => sum + (parseFloat(c.amount) || 0), 0);
+                
+                gOrders.forEach(orderRecord => {
+                    const o = deepClone(orderRecord); 
+                    
+                    o._linkedAmount = db.collections.filter(c => c.orderId === o.id).reduce((sum, c) => sum + (parseFloat(c.amount) || 0), 0);
+                    
+                    let due = (parseFloat(o.total)||0) - o._linkedAmount;
+                    let fifoApplied = 0;
+                    if (due > 0 && pool > 0) {
+                        fifoApplied = Math.min(due, pool);
+                        pool -= fifoApplied;
+                    }
+                    const totalApplied = o._linkedAmount + fifoApplied;
+                    
+                    if (totalApplied >= (parseFloat(o.total)||0) && (parseFloat(o.total)||0) > 0) o._paymentStatus = 'Paid';
+                    else if (totalApplied > 0) o._paymentStatus = 'Partial';
+                    else o._paymentStatus = 'Unpaid';
+                    
+                    o._totalPaidDyn = totalApplied;
+                    enrichedOrders.push(o);
+                });
+            });
+            return enrichedOrders;
+        }
+
         function renderDashboard() {
             const totalSales = db.orders.reduce((s, o) => s + parseFloat(o.total), 0);
-            // Total collections includes standalone collections AND amounts paid directly on orders
-            const totalCollections = db.collections.reduce((s, c) => s + parseFloat(c.amount), 0) + 
-                                     db.orders.reduce((s, o) => s + parseFloat(o.amountPaid || 0), 0);
+            const totalCollections = db.collections.reduce((s, c) => s + parseFloat(c.amount), 0);
             const totalExpenses = db.expenses.reduce((s, e) => s + parseFloat(e.amount), 0);
             
-            const totalDues = db.garages.reduce((sum, g) => sum + getGarageDue(g.id), 0);
-            
-            // Calculate Realized Profit proportionally based on actual collections
-            const profitByShop = {};
-            
-            db.orders.forEach(o => {
-                if (!profitByShop[o.garageId]) profitByShop[o.garageId] = { sales: 0, paperProfit: 0, collected: 0 };
-                profitByShop[o.garageId].sales += parseFloat(o.total) || 0;
-                profitByShop[o.garageId].paperProfit += parseFloat(o.totalProfit) || 0;
-                profitByShop[o.garageId].collected += parseFloat(o.amountPaid) || 0;
-            });
-            
-            db.collections.forEach(c => {
-                if (!profitByShop[c.garageId]) profitByShop[c.garageId] = { sales: 0, paperProfit: 0, collected: 0 };
-                profitByShop[c.garageId].collected += parseFloat(c.amount) || 0;
+            let totalDues = 0;
+            let totalAdvances = 0;
+            db.garages.forEach(g => {
+                let due = getGarageDue(g.id);
+                if (due > 0) totalDues += due;
+                else if (due < 0) totalAdvances += Math.abs(due);
             });
             
             let realizedProfit = 0;
-            for (const gId in profitByShop) {
-                const shop = profitByShop[gId];
-                if (shop.sales > 0) {
-                    const paidRatio = Math.min(shop.collected / shop.sales, 1); // Cap at 100% in case of overpayment
-                    realizedProfit += (paidRatio * shop.paperProfit);
+            db.garages.forEach(g => {
+                const shopSales = db.orders.filter(o => o.garageId === g.id).reduce((s, o) => s + (parseFloat(o.total)||0), 0);
+                const shopPaperProfit = db.orders.filter(o => o.garageId === g.id).reduce((s, o) => s + (parseFloat(o.totalProfit)||0), 0);
+                const shopCol = db.collections.filter(c => c.garageId === g.id).reduce((s, c) => s + (parseFloat(c.amount)||0), 0);
+                
+                let colForSales = Math.max(0, shopCol - (parseFloat(g.initialDue)||0));
+                if (shopSales > 0) {
+                    const ratio = Math.min(colForSales / shopSales, 1);
+                    realizedProfit += (ratio * shopPaperProfit);
+                }
+            });
+            
+            const finalProfit = realizedProfit - totalExpenses;
+            
+            const lowStockCount = db.products.filter(p => p.stock <= p.minStock).length;
+            const alertsContainer = document.getElementById('dash-alerts');
+            if (alertsContainer) {
+                if (lowStockCount > 0) {
+                    alertsContainer.innerHTML = `
+                    <div onclick="navigate('products', 'Products')" class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-3 mb-1 flex justify-between items-center cursor-pointer active:scale-[0.98] transition-transform">
+                        <div class="flex items-center text-red-600 dark:text-red-400">
+                            <i class="fa-solid fa-triangle-exclamation text-lg mr-2"></i>
+                            <span class="text-sm font-semibold">${lowStockCount} product${lowStockCount > 1 ? 's' : ''} low on stock</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-red-400 text-sm"></i>
+                    </div>`;
+                    alertsContainer.classList.remove('hidden');
+                } else {
+                    alertsContainer.innerHTML = '';
+                    alertsContainer.classList.add('hidden');
                 }
             }
-            
-            const totalProfit = realizedProfit - totalExpenses;
 
             document.getElementById('dash-sales').innerText = formatMoney(totalSales);
             document.getElementById('dash-collections').innerText = formatMoney(totalCollections);
             document.getElementById('dash-expenses').innerText = formatMoney(totalExpenses);
             document.getElementById('dash-dues').innerText = formatMoney(totalDues);
-            document.getElementById('dash-profit').innerText = formatMoney(totalProfit);
+            document.getElementById('dash-advances').innerText = formatMoney(totalAdvances); 
+            document.getElementById('dash-profit').innerText = formatMoney(finalProfit);
 
-            // Recent Activity (Combine Orders & Collections, sort by date)
             const activity = [
                 ...db.orders.map(o => ({...o, type: 'order', date: o.timestamp})),
                 ...db.collections.map(c => ({...c, type: 'collection', date: c.timestamp}))
@@ -783,14 +874,11 @@
                         <div class="flex items-center">
                             <div class="bg-blue-100 dark:bg-blue-900/30 text-blue-500 p-2 rounded-full w-8 h-8 flex items-center justify-center mr-3"><i class="fa-solid fa-file-invoice text-xs"></i></div>
                             <div>
-                                <p class="text-sm font-semibold">${garage.name}</p>
-                                <p class="text-[10px] text-gray-500">${formatDate(item.date)}</p>
+                                <p class="text-sm font-semibold">${esc(garage.name)}</p>
+                                <p class="text-[10px] text-gray-500">Sale &bull; ${formatDate(item.date)}</p>
                             </div>
                         </div>
-                        <div class="text-right">
-                            <p class="text-sm font-bold text-gray-800 dark:text-gray-200">+${formatMoney(item.total)}</p>
-                            <span class="text-[10px] ${item.isPaid ? 'text-green-500' : 'text-orange-500'}">${item.isPaid ? 'Paid' : 'Unpaid'}</span>
-                        </div>
+                        <div class="text-right"><p class="text-sm font-bold text-gray-800 dark:text-gray-200">+${formatMoney(item.total)}</p></div>
                     </div>`;
                 } else {
                     return `
@@ -798,22 +886,17 @@
                         <div class="flex items-center">
                             <div class="bg-green-100 dark:bg-green-900/30 text-green-500 p-2 rounded-full w-8 h-8 flex items-center justify-center mr-3"><i class="fa-solid fa-coins text-xs"></i></div>
                             <div>
-                                <p class="text-sm font-semibold">${garage.name}</p>
-                                <p class="text-[10px] text-gray-500">${formatDate(item.date)}</p>
+                                <p class="text-sm font-semibold">${esc(garage.name)}</p>
+                                <p class="text-[10px] text-gray-500">Payment &bull; ${formatDate(item.date)}</p>
                             </div>
                         </div>
-                        <div class="text-right">
-                            <p class="text-sm font-bold text-green-600 dark:text-green-400">-${formatMoney(item.amount)}</p>
-                            <span class="text-[10px] text-gray-500">Payment</span>
-                        </div>
+                        <div class="text-right"><p class="text-sm font-bold text-green-600 dark:text-green-400">-${formatMoney(item.amount)}</p></div>
                     </div>`;
                 }
             }).join('');
         }
 
-        // --- DASHBOARD CHARTS ---
         let dashboardChartInstance = null;
-        
         function updateChart() {
             const ctx = document.getElementById('dashboardChart');
             if(!ctx) return;
@@ -823,829 +906,594 @@
             const data1 = [];
             const data2 = [];
             
+            const totalInitialDues = db.garages.reduce((sum, g) => sum + (parseFloat(g.initialDue) || 0), 0);
+
             for(let i=6; i>=0; i--) {
                 const d = new Date();
                 d.setDate(d.getDate() - i);
                 labels.push(d.toLocaleDateString('en-IN', {day:'2-digit', month:'short'}));
-                const dayStart = new Date(d.setHours(0,0,0,0)).getTime();
                 const dayEnd = new Date(d.setHours(23,59,59,999)).getTime();
+                const dayStart = new Date(d.setHours(0,0,0,0)).getTime();
                 
                 if (type === 'sales_profit') {
-                    const dayOrders = db.orders.filter(o => o.timestamp >= dayStart && o.timestamp <= dayEnd);
-                    const daySales = dayOrders.reduce((s, o) => s + parseFloat(o.total), 0);
+                    const daySales = db.orders.filter(o => o.timestamp >= dayStart && o.timestamp <= dayEnd).reduce((s, o) => s + parseFloat(o.total), 0);
+                    const dayCol = db.collections.filter(c => c.timestamp >= dayStart && c.timestamp <= dayEnd).reduce((s,c) => s + parseFloat(c.amount), 0);
                     
-                    // Chart Realized Profit: Daily Collections * Overall Historical Margin
-                    const dayCol = db.collections.filter(c => c.timestamp >= dayStart && c.timestamp <= dayEnd).reduce((s,c) => s + parseFloat(c.amount), 0)
-                                 + dayOrders.reduce((s,o) => s + parseFloat(o.amountPaid||0), 0);
-                                 
-                    const globalTotalSales = db.orders.reduce((s, o) => s + parseFloat(o.total), 0);
-                    const globalTotalPaperProfit = db.orders.reduce((s, o) => s + (parseFloat(o.totalProfit) || 0), 0);
-                    const globalMargin = globalTotalSales > 0 ? (globalTotalPaperProfit / globalTotalSales) : 0;
-                    
-                    const dayProfit = dayCol * globalMargin;
+                    const gSales = db.orders.reduce((s, o) => s + parseFloat(o.total), 0);
+                    const gProf = db.orders.reduce((s, o) => s + parseFloat(o.totalProfit), 0);
+                    const margin = gSales > 0 ? (gProf/gSales) : 0;
                     
                     data1.push(daySales);
-                    data2.push(dayProfit);
+                    data2.push(dayCol * margin);
                 } else {
-                    const dayCol = db.collections.filter(c => c.timestamp >= dayStart && c.timestamp <= dayEnd).reduce((s,c) => s + parseFloat(c.amount), 0)
-                                 + db.orders.filter(o => o.timestamp >= dayStart && o.timestamp <= dayEnd).reduce((s,o) => s + parseFloat(o.amountPaid||0), 0);
-                    const dayDues = db.orders.filter(o => o.timestamp >= dayStart && o.timestamp <= dayEnd).reduce((s,o) => s + parseFloat(o.outstandingAmount||0), 0);
+                    const dayCol = db.collections.filter(c => c.timestamp >= dayStart && c.timestamp <= dayEnd).reduce((s,c) => s + parseFloat(c.amount), 0);
+                    const salesUpToDay = db.orders.filter(o => o.timestamp <= dayEnd).reduce((s,o) => s + parseFloat(o.total), 0);
+                    const colUpToDay = db.collections.filter(c => c.timestamp <= dayEnd).reduce((s,c) => s + parseFloat(c.amount), 0);
                     data1.push(dayCol);
-                    data2.push(dayDues);
+                    data2.push(totalInitialDues + salesUpToDay - colUpToDay);
                 }
             }
 
             if(dashboardChartInstance) dashboardChartInstance.destroy();
-            
             const isDark = document.documentElement.classList.contains('dark');
-            const textColor = isDark ? '#9ca3af' : '#4b5563';
-            const gridColor = isDark ? '#374151' : '#f3f4f6';
-
             dashboardChartInstance = new Chart(ctx, {
                 type: 'line',
                 data: {
                     labels: labels,
                     datasets: [
-                        {
-                            label: type === 'sales_profit' ? 'Sales' : 'Collections',
-                            data: data1,
-                            borderColor: '#3b82f6',
-                            backgroundColor: 'rgba(59, 130, 246, 0.1)',
-                            tension: 0.3,
-                            fill: true
-                        },
-                        {
-                            label: type === 'sales_profit' ? 'Profit' : 'New Dues',
-                            data: data2,
-                            borderColor: type === 'sales_profit' ? '#10b981' : '#ef4444',
-                            backgroundColor: type === 'sales_profit' ? 'rgba(16, 185, 129, 0.1)' : 'rgba(239, 68, 68, 0.1)',
-                            tension: 0.3,
-                            fill: true
-                        }
+                        { label: type === 'sales_profit' ? 'Sales' : 'Collections', data: data1, borderColor: '#3b82f6', backgroundColor: 'rgba(59, 130, 246, 0.1)', tension: 0.3, fill: true },
+                        { label: type === 'sales_profit' ? 'Est. Profit' : 'Gross Net Dues', data: data2, borderColor: type === 'sales_profit' ? '#10b981' : '#ef4444', backgroundColor: type === 'sales_profit' ? 'rgba(16, 185, 129, 0.1)' : 'rgba(239, 68, 68, 0.1)', tension: 0.3, fill: true }
                     ]
                 },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: { legend: { labels: { color: textColor } } },
-                    scales: {
-                        x: { ticks: { color: textColor }, grid: { color: gridColor } },
-                        y: { ticks: { color: textColor }, grid: { color: gridColor }, beginAtZero: true }
-                    }
-                }
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: isDark?'#9ca3af':'#4b5563' } } }, scales: { x: { ticks: { color: isDark?'#9ca3af':'#4b5563' }, grid: { color: isDark?'#374151':'#f3f4f6' } }, y: { ticks: { color: isDark?'#9ca3af':'#4b5563' }, grid: { color: isDark?'#374151':'#f3f4f6' }, beginAtZero: true } } }
             });
         }
 
-        // --- GARAGES ---
         function renderGarages() {
             const search = document.getElementById('search-garage').value.toLowerCase();
             const list = document.getElementById('list-garages');
             const filtered = db.garages.filter(g => {
                 const route = db.routes.find(r => r.id === g.routeId);
-                const routeName = route ? route.name.toLowerCase() : '';
-                return g.name.toLowerCase().includes(search) || 
-                       (g.ownerName && g.ownerName.toLowerCase().includes(search)) ||
-                       (g.phone && g.phone.includes(search)) ||
-                       routeName.includes(search);
+                return g.name.toLowerCase().includes(search) || (g.ownerName||'').toLowerCase().includes(search) || (g.phone||'').includes(search) || (route?route.name.toLowerCase():'').includes(search);
             });
             
             if(filtered.length === 0) {
-                list.innerHTML = `<div class="text-center py-8 text-gray-400"><i class="fa-solid fa-store-slash text-4xl mb-2"></i><p>No shops found.</p></div>`;
-                return;
+                list.innerHTML = `<div class="text-center py-8 text-gray-400"><p>No shops found.</p></div>`; return;
             }
 
             list.innerHTML = filtered.map(g => {
                 const route = db.routes.find(r => r.id === g.routeId);
                 const due = getGarageDue(g.id);
+                const waNum = formatWA(g.phone);
+                
                 return `
-                <div class="bg-white dark:bg-gray-800 p-4 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700">
+                <div class="bg-white dark:bg-gray-800 p-4 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 cursor-pointer transition-transform active:scale-[0.99]" onclick="openShopDetails('${g.id}')">
                     <div class="flex justify-between items-start mb-2">
                         <div>
-                            <h3 class="font-bold text-gray-800 dark:text-gray-100">${g.name} ${g.ownerName ? `<span class="text-xs font-normal text-gray-500 ml-1">(${g.ownerName})</span>` : ''}</h3>
-                            <p class="text-xs text-gray-500"><i class="fa-solid fa-map-pin mr-1"></i>${route ? route.name : 'Unassigned'} | ${g.phone || 'No Phone'}</p>
+                            <h3 class="font-bold text-gray-800 dark:text-gray-100">${esc(g.name)} ${g.ownerName ? `<span class="text-xs font-normal text-gray-500 ml-1">(${esc(g.ownerName)})</span>` : ''}</h3>
+                            <p class="text-xs text-gray-500 mt-1 flex items-center space-x-2">
+                                <span><i class="fa-solid fa-map-pin mr-1"></i>${route ? esc(route.name) : 'Unassigned'}</span>
+                                ${g.phone ? `<span class="text-gray-300 dark:text-gray-600">|</span> <a href="tel:${esc(g.phone)}" onclick="event.stopPropagation();" class="text-blue-500 hover:underline"><i class="fa-solid fa-phone mr-1 text-gray-400"></i>${esc(g.phone)}</a>` : ''}
+                            </p>
                         </div>
-                        <div class="flex space-x-2">
+                        <div class="flex space-x-2 items-center" onclick="event.stopPropagation();">
+                            ${waNum ? `<a href="https://wa.me/${waNum}" target="_blank" class="text-green-500 p-1 mr-1"><i class="fa-brands fa-whatsapp text-lg"></i></a>` : ''}
                             <button onclick="editGarage('${g.id}')" class="text-blue-500 p-1"><i class="fa-solid fa-pen-to-square"></i></button>
                             <button onclick="deleteGarage('${g.id}')" class="text-red-500 p-1"><i class="fa-solid fa-trash"></i></button>
                         </div>
                     </div>
                     <div class="flex justify-between items-center pt-2 border-t border-gray-50 dark:border-gray-700">
-                        <span class="text-xs font-semibold text-gray-600 dark:text-gray-300">Outstanding Due:</span>
-                        <span class="font-bold ${due > 0 ? 'text-red-500' : 'text-green-500'}">${formatMoney(due)}</span>
+                        <span class="text-xs font-semibold text-gray-600 dark:text-gray-300">${due < 0 ? 'Advance Credit:' : 'Outstanding Due:'}</span>
+                        <span class="font-bold ${due > 0 ? 'text-red-500' : 'text-green-500'}">${due < 0 ? formatMoney(Math.abs(due)) : formatMoney(due)}</span>
                     </div>
-                </div>
-                `;
+                </div>`;
             }).join('');
         }
-
-        function populateRouteSelect(selectId, selectedVal = '') {
-            const select = document.getElementById(selectId);
-            select.innerHTML = '<option value="">-- Select Route --</option>' + 
-                db.routes.map(r => `<option value="${r.id}" ${r.id === selectedVal ? 'selected' : ''}>${r.name}</option>`).join('');
-        }
-
-        function openAddGarageModal() {
-            document.getElementById('form-garage').reset();
-            document.getElementById('garage-id').value = '';
-            populateRouteSelect('garage-route', '');
-            document.getElementById('modal-garage-title').innerText = 'Add Shop';
-            openModal('modal-garage');
-        }
-
+        
+        function openAddGarageModal() { document.getElementById('form-garage').reset(); document.getElementById('garage-id').value = ''; populateRouteSelect('garage-route'); document.getElementById('modal-garage-title').innerText = 'Add Shop'; openModal('modal-garage'); }
         function editGarage(id) {
-            const g = db.garages.find(x => x.id === id);
-            if(!g) return;
-            document.getElementById('garage-id').value = g.id;
-            document.getElementById('garage-name').value = g.name;
-            document.getElementById('garage-owner').value = g.ownerName || '';
-            document.getElementById('garage-phone').value = g.phone || '';
-            document.getElementById('garage-address').value = g.address || '';
-            document.getElementById('garage-due').value = g.initialDue || 0;
-            populateRouteSelect('garage-route', g.routeId);
-            document.getElementById('modal-garage-title').innerText = 'Edit Shop';
-            openModal('modal-garage');
+            const g = db.garages.find(x => x.id === id); if(!g) return;
+            document.getElementById('garage-id').value = g.id; document.getElementById('garage-name').value = g.name; document.getElementById('garage-owner').value = g.ownerName || ''; document.getElementById('garage-phone').value = g.phone || ''; document.getElementById('garage-address').value = g.address || ''; document.getElementById('garage-due').value = g.initialDue || 0; populateRouteSelect('garage-route', g.routeId); document.getElementById('modal-garage-title').innerText = 'Edit Shop'; openModal('modal-garage');
         }
-
         function saveGarage(e) {
             e.preventDefault();
             const id = document.getElementById('garage-id').value;
-            const name = document.getElementById('garage-name').value.trim();
-            const ownerName = document.getElementById('garage-owner').value.trim();
-            const phone = document.getElementById('garage-phone').value.trim();
-            const routeId = document.getElementById('garage-route').value;
-            const address = document.getElementById('garage-address').value.trim();
-            const initialDue = parseFloat(document.getElementById('garage-due').value) || 0;
+            const garage = { id: id || generateId(), name: document.getElementById('garage-name').value.trim(), ownerName: document.getElementById('garage-owner').value.trim(), phone: document.getElementById('garage-phone').value.trim(), routeId: document.getElementById('garage-route').value, address: document.getElementById('garage-address').value.trim(), initialDue: parseFloat(document.getElementById('garage-due').value) || 0, timestamp: Date.now() };
+            if (garage.initialDue < 0) { showToast("Initial Due cannot be negative.", "error"); return; }
+            if (db.garages.find(g => g.id !== id && g.name.toLowerCase() === garage.name.toLowerCase() && g.phone === garage.phone)) { showToast("Shop already exists!", "error"); return; }
 
-            // Check for duplicates
-            const isDuplicate = db.garages.find(g => 
-                g.id !== id && 
-                g.name.toLowerCase() === name.toLowerCase() && 
-                g.phone === phone
-            );
-            
-            if (isDuplicate) {
-                showToast("A shop with this name and phone already exists!", "error");
-                return;
-            }
-
-            const garage = {
-                id: id || generateId(),
-                name: name,
-                ownerName: ownerName,
-                phone: phone,
-                routeId: routeId,
-                address: address,
-                initialDue: initialDue,
-                timestamp: Date.now()
-            };
-
-            if(id) {
-                const idx = db.garages.findIndex(x => x.id === id);
-                db.garages[idx] = garage;
-                showToast('Shop updated');
-            } else {
-                db.garages.push(garage);
-                showToast('Shop added');
-            }
-            saveData();
-            closeAllModals();
+            const backup = deepClone(db);
+            id ? db.garages[db.garages.findIndex(x => x.id === id)] = garage : db.garages.push(garage);
+            if(saveData()) { showToast(id ? 'Shop updated' : 'Shop added'); closeAllModals(); } else { db = backup; }
         }
-
         function deleteGarage(id) {
-            showConfirm("Are you sure? This doesn't delete associated orders/collections.", () => {
-                db.garages = db.garages.filter(g => g.id !== id);
-                saveData();
-                showToast('Shop deleted');
+            showConfirm("Are you sure? Past collections/orders stay intact but unlinked.", () => { 
+                const backup = deepClone(db);
+                db.garages = db.garages.filter(g => g.id !== id); 
+                if(saveData()) { showToast('Shop deleted'); } else { db = backup; }
             });
         }
 
-        // --- ROUTES ---
-        function renderRoutes() {
-            const list = document.getElementById('list-routes');
-            if(db.routes.length === 0) {
-                list.innerHTML = `<div class="text-center py-8 text-gray-400"><p>No routes added.</p></div>`;
-                return;
-            }
-            list.innerHTML = db.routes.map(r => {
-                const shopCount = db.garages.filter(g => g.routeId === r.id).length;
-                return `
-                <div class="bg-white dark:bg-gray-800 p-4 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 flex justify-between items-center">
-                    <div class="cursor-pointer flex-1" onclick="viewRouteDetails('${r.id}')">
-                        <h3 class="font-bold">${r.name}</h3>
-                        <p class="text-xs text-gray-500">${shopCount} Shops assigned</p>
-                    </div>
-                    <div class="flex space-x-2">
-                        <button onclick="editRoute('${r.id}')" class="text-blue-500 p-2"><i class="fa-solid fa-pen"></i></button>
-                        <button onclick="deleteRoute('${r.id}')" class="text-red-500 p-2"><i class="fa-solid fa-trash"></i></button>
-                    </div>
-                </div>`;
+        function openShopDetails(id) {
+            const g = db.garages.find(x => x.id === id);
+            if (!g) return;
+            
+            const route = db.routes.find(r => r.id === g.routeId);
+            const due = getGarageDue(g.id);
+            const waNum = formatWA(g.phone);
+            
+            const shopOrders = db.orders.filter(o => o.garageId === id);
+            const shopColls = db.collections.filter(c => c.garageId === id);
+            
+            const totalPurchases = shopOrders.reduce((sum, o) => sum + (parseFloat(o.total) || 0), 0);
+            const totalPayments = shopColls.reduce((sum, c) => sum + (parseFloat(c.amount) || 0), 0);
+            
+            const activity = [
+                ...shopOrders.map(o => ({...o, type: 'order', date: o.timestamp})),
+                ...shopColls.map(c => ({...c, type: 'collection', date: c.timestamp}))
+            ].sort((a, b) => b.date - a.date).slice(0, 8);
+            
+            const actHtml = activity.length === 0 ? '<p class="text-sm text-gray-500 text-center py-6 border border-dashed border-gray-200 dark:border-gray-700 rounded-xl">No recent activity.</p>' : activity.map(item => {
+                if (item.type === 'order') {
+                    return `
+                    <div class="flex justify-between items-center py-2.5 border-b border-gray-100 dark:border-gray-700 last:border-0 text-sm">
+                        <div>
+                            <span class="text-[10px] text-gray-400 block mb-0.5">${formatDate(item.date)}</span>
+                            <span class="font-semibold text-gray-800 dark:text-gray-200"><i class="fa-solid fa-file-invoice mr-1 text-blue-500 text-xs"></i> Order (${item.items.length} items)</span>
+                        </div>
+                        <span class="font-bold text-gray-800 dark:text-gray-200">+${formatMoney(item.total)}</span>
+                    </div>`;
+                } else {
+                    return `
+                    <div class="flex justify-between items-center py-2.5 border-b border-gray-100 dark:border-gray-700 last:border-0 text-sm">
+                        <div>
+                            <span class="text-[10px] text-gray-400 block mb-0.5">${formatDate(item.date)}</span>
+                            <span class="font-semibold text-gray-800 dark:text-gray-200"><i class="fa-solid fa-coins mr-1 text-green-500 text-xs"></i> Payment</span>
+                        </div>
+                        <span class="font-bold text-green-600">-${formatMoney(item.amount)}</span>
+                    </div>`;
+                }
             }).join('');
+
+            const content = `
+                <div class="mb-5 text-center">
+                    <div class="w-14 h-14 bg-lube-100 dark:bg-lube-900/30 text-lube-600 rounded-full flex items-center justify-center text-2xl mx-auto mb-3">
+                        <i class="fa-solid fa-store"></i>
+                    </div>
+                    <h2 class="text-xl font-bold text-gray-800 dark:text-gray-100 leading-tight">${esc(g.name)}</h2>
+                    ${g.ownerName ? `<p class="text-sm text-gray-500 mt-1"><i class="fa-solid fa-user mr-1 text-gray-400"></i> ${esc(g.ownerName)}</p>` : ''}
+                    <p class="text-sm text-gray-500 mt-1"><i class="fa-solid fa-map-pin mr-1 text-gray-400"></i> ${route ? esc(route.name) : 'Unassigned Route'}</p>
+                    ${g.address ? `<p class="text-sm text-gray-500 mt-1"><i class="fa-solid fa-location-dot mr-1 text-gray-400"></i> ${esc(g.address)}</p>` : ''}
+                </div>
+
+                ${g.phone ? `
+                <div class="flex space-x-3 mb-5">
+                    <a href="tel:${esc(g.phone)}" class="flex-1 bg-gray-100 dark:bg-gray-700 flex flex-col items-center justify-center py-2.5 rounded-xl text-blue-600 dark:text-blue-400 font-medium text-sm shadow-sm active:scale-95 transition-transform">
+                        <i class="fa-solid fa-phone mb-1"></i> Call
+                    </a>
+                    ${waNum ? `
+                    <a href="https://wa.me/${waNum}" target="_blank" class="flex-1 bg-green-50 dark:bg-green-900/30 flex flex-col items-center justify-center py-2.5 rounded-xl text-green-600 dark:text-green-400 font-medium text-sm shadow-sm active:scale-95 transition-transform">
+                        <i class="fa-brands fa-whatsapp mb-1 text-lg"></i> WhatsApp
+                    </a>` : ''}
+                </div>` : ''}
+
+                <div class="grid grid-cols-2 gap-3 mb-5">
+                    <div class="bg-gray-50 dark:bg-gray-900 p-3.5 rounded-xl border border-gray-100 dark:border-gray-700 text-center flex flex-col justify-center">
+                        <p class="text-[10px] text-gray-500 uppercase font-bold mb-1">${due < 0 ? 'Advance Credit' : 'Outstanding Due'}</p>
+                        <p class="text-xl font-bold ${due > 0 ? 'text-red-500' : 'text-green-500'}">${due < 0 ? formatMoney(Math.abs(due)) : formatMoney(due)}</p>
+                    </div>
+                    <div class="bg-gray-50 dark:bg-gray-900 p-3.5 rounded-xl border border-gray-100 dark:border-gray-700 flex flex-col justify-center">
+                        <div class="flex justify-between text-xs mb-2 border-b border-gray-200 dark:border-gray-700 pb-1"><span class="text-gray-500">Total Orders:</span> <span class="font-semibold text-gray-800 dark:text-gray-200">${shopOrders.length}</span></div>
+                        <div class="flex justify-between text-xs mb-2 border-b border-gray-200 dark:border-gray-700 pb-1"><span class="text-gray-500">Purchases:</span> <span class="font-semibold text-gray-800 dark:text-gray-200">${formatMoney(totalPurchases)}</span></div>
+                        <div class="flex justify-between text-xs"><span class="text-gray-500">Payments:</span> <span class="font-semibold text-green-500">${formatMoney(totalPayments)}</span></div>
+                    </div>
+                </div>
+                
+                <div class="flex space-x-3 mb-6">
+                    <button onclick="quickOrder('${g.id}')" class="flex-1 bg-lube-600 hover:bg-lube-700 text-white py-3 rounded-xl font-semibold text-sm shadow-md active:scale-95 transition-transform flex items-center justify-center"><i class="fa-solid fa-file-invoice mr-2"></i> New Order</button>
+                    <button onclick="quickPayment('${g.id}')" class="flex-1 bg-green-600 hover:bg-green-700 text-white py-3 rounded-xl font-semibold text-sm shadow-md active:scale-95 transition-transform flex items-center justify-center"><i class="fa-solid fa-hand-holding-dollar mr-2"></i> Receive Pay</button>
+                </div>
+
+                <div>
+                    <h4 class="font-bold text-gray-700 dark:text-gray-300 text-xs mb-3 uppercase tracking-wider">Recent Activity</h4>
+                    <div class="bg-white dark:bg-gray-800">
+                        ${actHtml}
+                    </div>
+                </div>
+            `;
+            document.getElementById('shop-details-content').innerHTML = content;
+            openModal('modal-shop-details');
         }
 
-        function editRoute(id) {
-            const r = db.routes.find(x => x.id === id);
-            document.getElementById('route-id').value = r.id;
-            document.getElementById('route-name').value = r.name;
-            document.getElementById('modal-route-title').innerText = 'Edit Route';
-            openModal('modal-route');
-        }
-
-        function saveRoute(e) {
-            e.preventDefault();
-            const id = document.getElementById('route-id').value;
-            const name = document.getElementById('route-name').value;
-            if(id) {
-                db.routes.find(x => x.id === id).name = name;
-                showToast('Route updated');
-            } else {
-                db.routes.push({ id: generateId(), name });
-                showToast('Route added');
-            }
-            saveData();
+        function quickOrder(garageId) {
             closeAllModals();
+            navigate('orders', 'Orders');
+            openOrderModal();
+            setTimeout(() => {
+                const select = document.getElementById('order-garage');
+                if(select) select.value = garageId;
+            }, 50); 
         }
 
-        function deleteRoute(id) {
-            if(db.garages.some(g => g.routeId === id)) {
-                showToast("Cannot delete: Shops are assigned to this route.", "error");
-                return;
-            }
-            showConfirm("Delete this route?", () => {
-                db.routes = db.routes.filter(r => r.id !== id);
-                saveData();
-                showToast("Route deleted");
-            });
+        function quickPayment(garageId) {
+            closeAllModals();
+            navigate('collections', 'Collections');
+            openModal('modal-collection');
+            setTimeout(() => {
+                const select = document.getElementById('collection-garage');
+                if(select) select.value = garageId;
+            }, 50);
         }
 
+        function populateRouteSelect(selectId, selectedVal = '') { document.getElementById(selectId).innerHTML = '<option value="">-- Select Route --</option>' + db.routes.map(r => `<option value="${r.id}" ${r.id === selectedVal ? 'selected' : ''}>${esc(r.name)}</option>`).join(''); }
+        function renderRoutes() {
+            document.getElementById('list-routes').innerHTML = db.routes.length === 0 ? `<div class="text-center py-8 text-gray-400"><p>No routes added.</p></div>` : db.routes.map(r => `
+                <div class="bg-white dark:bg-gray-800 p-4 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 flex justify-between items-center">
+                    <div class="cursor-pointer flex-1" onclick="viewRouteDetails('${r.id}')"><h3 class="font-bold">${esc(r.name)}</h3><p class="text-xs text-gray-500">${db.garages.filter(g => g.routeId === r.id).length} Shops assigned</p></div>
+                    <div class="flex space-x-2"><button onclick="editRoute('${r.id}')" class="text-blue-500 p-2"><i class="fa-solid fa-pen"></i></button><button onclick="deleteRoute('${r.id}')" class="text-red-500 p-2"><i class="fa-solid fa-trash"></i></button></div>
+                </div>`).join('');
+        }
+        function editRoute(id) { document.getElementById('route-id').value = id; document.getElementById('route-name').value = db.routes.find(x => x.id === id).name; document.getElementById('modal-route-title').innerText = 'Edit Route'; openModal('modal-route'); }
+        function saveRoute(e) { 
+            e.preventDefault(); 
+            const id = document.getElementById('route-id').value; 
+            const backup = deepClone(db);
+            id ? db.routes.find(x => x.id === id).name = document.getElementById('route-name').value : db.routes.push({ id: generateId(), name: document.getElementById('route-name').value }); 
+            if(saveData()){ showToast(id?'Route updated':'Route added'); closeAllModals(); } else { db = backup; }
+        }
+        function deleteRoute(id) { 
+            if(db.garages.some(g => g.routeId === id)) { showToast("Cannot delete: Shops assigned.", "error"); return; } 
+            showConfirm("Delete this route?", () => { 
+                const backup = deepClone(db);
+                db.routes = db.routes.filter(r => r.id !== id); 
+                if(saveData()) { showToast("Route deleted"); } else { db = backup; }
+            }); 
+        }
         function viewRouteDetails(routeId) {
-            const route = db.routes.find(r => r.id === routeId);
-            if(!route) return;
-            
-            document.getElementById('route-detail-title').innerText = route.name;
-            
-            // Get shops on route
+            const route = db.routes.find(r => r.id === routeId); if(!route) return; document.getElementById('route-detail-title').innerText = route.name;
             const shops = db.garages.filter(g => g.routeId === routeId);
-            
-            // Calculate today's summary
             const today = new Date().setHours(0,0,0,0);
             let tOrders = 0, tCollections = 0, tDues = 0;
-
-            const shopHtml = shops.map(g => {
-                const due = getGarageDue(g.id);
-                tDues += due;
-                
-                // Orders for this shop today
-                const shopOrdersToday = db.orders.filter(o => o.garageId === g.id && new Date(o.timestamp).setHours(0,0,0,0) === today);
-                tOrders += shopOrdersToday.reduce((sum, o) => sum + parseFloat(o.total), 0);
-                
-                // Collections for this shop today
-                const shopColToday = db.collections.filter(c => c.garageId === g.id && new Date(c.timestamp).setHours(0,0,0,0) === today);
-                tCollections += shopColToday.reduce((sum, c) => sum + parseFloat(c.amount), 0);
-
-                return `
-                <div class="bg-white dark:bg-gray-800 p-3 rounded-lg shadow-sm border border-gray-100 dark:border-gray-700 flex justify-between items-center">
-                    <span class="font-medium text-sm">${g.name}</span>
-                    <span class="text-sm font-bold ${due > 0 ? 'text-red-500' : 'text-green-500'}">${formatMoney(due)}</span>
-                </div>`;
-            }).join('');
-
-            document.getElementById('rd-orders').innerText = formatMoney(tOrders);
-            document.getElementById('rd-collections').innerText = formatMoney(tCollections);
-            document.getElementById('rd-dues').innerText = formatMoney(tDues);
-            
-            document.getElementById('list-route-shops').innerHTML = shopHtml || '<p class="text-sm text-gray-500">No shops on this route.</p>';
-
+            document.getElementById('list-route-shops').innerHTML = shops.map(g => {
+                const due = getGarageDue(g.id); tDues += due;
+                tOrders += db.orders.filter(o => o.garageId === g.id && new Date(o.timestamp).setHours(0,0,0,0) === today).reduce((s, o) => s + parseFloat(o.total), 0);
+                tCollections += db.collections.filter(c => c.garageId === g.id && new Date(c.timestamp).setHours(0,0,0,0) === today).reduce((s, c) => s + parseFloat(c.amount), 0);
+                return `<div class="bg-white dark:bg-gray-800 p-3 rounded-lg shadow-sm flex justify-between items-center"><span class="font-medium text-sm">${esc(g.name)}</span><span class="text-sm font-bold ${due > 0 ? 'text-red-500' : 'text-green-500'}">${formatMoney(due)}</span></div>`;
+            }).join('') || '<p class="text-sm text-gray-500">No shops on this route.</p>';
+            document.getElementById('rd-orders').innerText = formatMoney(tOrders); document.getElementById('rd-collections').innerText = formatMoney(tCollections); document.getElementById('rd-dues').innerText = formatMoney(tDues);
             navigate('route-details', 'Route Summary');
         }
 
-        // --- PRODUCTS ---
         function renderProducts() {
-            const list = document.getElementById('list-products');
-            if(db.products.length === 0) {
-                list.innerHTML = `<div class="text-center py-8 text-gray-400"><p>No products added.</p></div>`;
-                return;
-            }
-            list.innerHTML = db.products.map(p => `
-            <div class="bg-white dark:bg-gray-800 p-3 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 flex justify-between items-center">
-                <div>
-                    <h3 class="font-bold text-sm">${p.name} <span class="text-[10px] bg-gray-200 dark:bg-gray-700 px-1 rounded text-gray-600 dark:text-gray-300 ml-1">${p.category||'General'}</span></h3>
-                    <p class="text-xs text-gray-500 mt-1">Stock: ${p.stock} | Buy: ${formatMoney(p.buyPrice || 0)}</p>
-                </div>
-                <div class="flex items-center space-x-3">
-                    <span class="font-bold text-lube-600">${formatMoney(p.price)}</span>
-                    <div class="flex flex-col space-y-1">
-                        <button onclick="editProduct('${p.id}')" class="text-blue-500 text-xs"><i class="fa-solid fa-pen"></i></button>
-                        <button onclick="deleteProduct('${p.id}')" class="text-red-500 text-xs"><i class="fa-solid fa-trash"></i></button>
-                    </div>
-                </div>
-            </div>`).join('');
-        }
-
-        function editProduct(id) {
-            const p = db.products.find(x => x.id === id);
-            document.getElementById('product-id').value = p.id;
-            document.getElementById('product-name').value = p.name;
-            document.getElementById('product-cat').value = p.category || '';
-            document.getElementById('product-stock').value = p.stock || 0;
-            document.getElementById('product-buy-price').value = p.buyPrice || 0;
-            document.getElementById('product-price').value = p.price;
-            document.getElementById('modal-product-title').innerText = 'Edit Product';
-            openModal('modal-product');
-        }
-
-        function saveProduct(e) {
-            e.preventDefault();
-            const id = document.getElementById('product-id').value;
-            const stock = parseInt(document.getElementById('product-stock').value) || 0;
-            const buyPrice = parseFloat(document.getElementById('product-buy-price').value) || 0;
-            const price = parseFloat(document.getElementById('product-price').value) || 0;
-
-            if (stock < 0) { showToast("Stock cannot be negative", "error"); return; }
-            if (buyPrice < 0 || price < 0) { showToast("Price cannot be negative", "error"); return; }
-
-            const prod = {
-                id: id || generateId(),
-                name: document.getElementById('product-name').value,
-                category: document.getElementById('product-cat').value,
-                stock: stock,
-                buyPrice: buyPrice,
-                price: price
-            };
-            if(id) {
-                db.products[db.products.findIndex(x => x.id === id)] = prod;
-                showToast('Product updated');
-            } else {
-                db.products.push(prod);
-                showToast('Product added');
-            }
-            saveData();
-            closeAllModals();
-        }
-
-        function deleteProduct(id) {
-            showConfirm("Delete this product?", () => {
-                db.products = db.products.filter(p => p.id !== id);
-                saveData();
-                showToast("Product deleted");
-            });
-        }
-
-        // --- ORDERS ---
-        function renderOrders() {
-            const list = document.getElementById('list-orders');
-            if(db.orders.length === 0) {
-                list.innerHTML = `<div class="text-center py-8 text-gray-400"><p>No orders yet.</p></div>`;
-                return;
-            }
-            // Sort by timestamp desc
-            const sorted = [...db.orders].sort((a,b) => b.timestamp - a.timestamp);
-            list.innerHTML = sorted.map(o => {
-                const g = db.garages.find(x => x.id === o.garageId);
-                const statusColor = o.paymentStatus === 'Paid' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' : 
-                                   (o.paymentStatus === 'Partial' ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400' : 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400');
+            document.getElementById('list-products').innerHTML = db.products.length === 0 ? `<div class="text-center py-8 text-gray-400"><p>No products added.</p></div>` : db.products.map(p => {
+                const isLowStock = p.stock <= p.minStock;
+                const borderClass = isLowStock ? 'border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-900/10' : 'border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800';
+                const stockText = isLowStock 
+                    ? `<p class="text-xs text-red-600 dark:text-red-400 mt-1 font-semibold"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Low Stock: ${p.stock} (Min: ${p.minStock}) | Buy: ${formatMoney(p.buyPrice)}</p>`
+                    : `<p class="text-xs text-gray-500 mt-1">Stock: ${p.stock} | Buy: ${formatMoney(p.buyPrice)}</p>`;
                 
                 return `
-                <div class="bg-white dark:bg-gray-800 p-3 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700">
-                    <div class="flex justify-between items-start mb-2 border-b border-gray-50 dark:border-gray-700 pb-2">
-                        <div>
-                            <h3 class="font-bold text-sm">${g ? g.name : 'Unknown Shop'}</h3>
-                            <p class="text-[10px] text-gray-400">${formatDate(o.timestamp)}</p>
-                        </div>
-                        <div class="flex space-x-1 items-center">
-                            <span class="text-[10px] px-2 py-1 rounded-full mr-1 ${statusColor}">${o.paymentStatus}</span>
-                            <button onclick="editOrder('${o.id}')" class="text-blue-500 text-xs p-2"><i class="fa-solid fa-pen"></i></button>
-                            <button onclick="deleteOrder('${o.id}')" class="text-red-500 text-xs p-2"><i class="fa-solid fa-trash"></i></button>
-                        </div>
+                <div class="p-3 rounded-xl shadow-sm border ${borderClass} flex justify-between items-center transition-colors">
+                    <div>
+                        <h3 class="font-bold text-sm text-gray-800 dark:text-gray-100">${esc(p.name)} <span class="text-[10px] bg-gray-200 dark:bg-gray-700 px-1 rounded ml-1 font-normal">${esc(p.category)||'General'}</span></h3>
+                        ${stockText}
                     </div>
-                    <div class="text-xs space-y-1 mb-2">
-                        ${o.items.map(i => `<div class="flex justify-between text-gray-600 dark:text-gray-400"><span>${i.qty}x ${i.name}</span> <span>${formatMoney(i.price * i.qty)}</span></div>`).join('')}
-                    </div>
-                    <div class="flex justify-between items-center pt-2">
-                        <span class="text-xs text-gray-500">Paid: ${formatMoney(o.amountPaid)}</span>
-                        <span class="font-bold text-lube-600">Total: ${formatMoney(o.total)}</span>
+                    <div class="flex items-center space-x-3">
+                        <span class="font-bold text-lube-600">${formatMoney(p.price)}</span>
+                        <div class="flex flex-col border-l border-gray-200 dark:border-gray-600 pl-2 ml-1">
+                            <button onclick="editProduct('${p.id}')" class="text-blue-500 text-xs py-1.5"><i class="fa-solid fa-pen"></i></button>
+                            <button onclick="deleteProduct('${p.id}')" class="text-red-500 text-xs py-1.5"><i class="fa-solid fa-trash"></i></button>
+                        </div>
                     </div>
                 </div>`;
             }).join('');
         }
 
+        function editProduct(id) { 
+            const p = db.products.find(x => x.id === id); 
+            document.getElementById('product-id').value = p.id; 
+            document.getElementById('product-name').value = p.name; 
+            document.getElementById('product-cat').value = p.category || ''; 
+            document.getElementById('product-stock').value = p.stock || 0; 
+            document.getElementById('product-min-stock').value = p.minStock !== undefined ? p.minStock : 5;
+            document.getElementById('product-buy-price').value = p.buyPrice || 0; 
+            document.getElementById('product-price').value = p.price; 
+            document.getElementById('modal-product-title').innerText = 'Edit Product'; 
+            openModal('modal-product'); 
+        }
+
+        function saveProduct(e) {
+            e.preventDefault(); 
+            const id = document.getElementById('product-id').value; 
+            
+            const minStockRaw = document.getElementById('product-min-stock').value;
+            if (minStockRaw === '' || isNaN(minStockRaw) || Number(minStockRaw) < 0 || !Number.isInteger(Number(minStockRaw))) {
+                showToast("Invalid Minimum Stock Level. Must be a whole number >= 0.", "error"); 
+                return;
+            }
+            const mStock = parseInt(minStockRaw, 10);
+            
+            const p = { 
+                id: id || generateId(), 
+                name: document.getElementById('product-name').value, 
+                category: document.getElementById('product-cat').value, 
+                stock: parseInt(document.getElementById('product-stock').value)||0, 
+                minStock: mStock,
+                buyPrice: parseFloat(document.getElementById('product-buy-price').value)||0, 
+                price: parseFloat(document.getElementById('product-price').value)||0 
+            };
+            if (p.stock < 0 || p.buyPrice < 0 || p.price < 0) { showToast("Invalid quantities/prices", "error"); return; }
+            
+            const backup = deepClone(db);
+            id ? db.products[db.products.findIndex(x => x.id === id)] = p : db.products.push(p); 
+            if(saveData()){ showToast(id?'Product updated':'Product added'); closeAllModals(); } else { db = backup; }
+        }
+
+        function deleteProduct(id) { 
+            showConfirm("Delete this product? Past orders keep the historic record.", () => { 
+                const backup = deepClone(db);
+                db.products = db.products.filter(p => p.id !== id); 
+                if(saveData()) { showToast("Product deleted"); } else { db = backup; } 
+            }); 
+        }
+
         function filterOrderShops() {
-            const routeId = document.getElementById('order-route-filter').value;
-            const select = document.getElementById('order-garage');
-            const shops = routeId ? db.garages.filter(g => g.routeId === routeId) : db.garages;
-            
-            // Retain currently selected value if possible after filtering
-            const currentSelected = select.value;
-            
-            select.innerHTML = '<option value="">-- Select Shop --</option>' + 
-                shops.map(g => `<option value="${g.id}">${g.name}</option>`).join('');
-                
-            if (shops.find(g => g.id === currentSelected)) {
-                select.value = currentSelected;
-            }
+            const routeId = document.getElementById('order-route-filter').value; const select = document.getElementById('order-garage'); const current = select.value;
+            select.innerHTML = '<option value="">-- Select Shop --</option>' + (routeId ? db.garages.filter(g => g.routeId === routeId) : db.garages).map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join('');
+            if (db.garages.find(g => g.id === current)) select.value = current;
         }
 
-        function filterCollectionShops() {
-            const routeId = document.getElementById('collection-route-filter').value;
-            const select = document.getElementById('collection-garage');
-            const shops = routeId ? db.garages.filter(g => g.routeId === routeId) : db.garages;
-            
-            // Retain currently selected value if possible after filtering
-            const currentSelected = select.value;
-            
-            select.innerHTML = '<option value="">-- Select Shop --</option>' + 
-                shops.map(g => `<option value="${g.id}">${g.name}</option>`).join('');
-                
-            if (shops.find(g => g.id === currentSelected)) {
-                select.value = currentSelected;
-            }
-        }
-
-        function populateGarageSelect(selectId) {
-            const select = document.getElementById(selectId);
-            select.innerHTML = '<option value="">-- Select Shop --</option>' + 
-                db.garages.map(g => `<option value="${g.id}">${g.name}</option>`).join('');
+        function renderOrders() {
+            const list = document.getElementById('list-orders');
+            const ordersDyn = getOrdersWithDynamicStatus().sort((a,b) => b.timestamp - a.timestamp);
+            if(ordersDyn.length === 0) { list.innerHTML = `<div class="text-center py-8 text-gray-400"><p>No orders yet.</p></div>`; return; }
+            list.innerHTML = ordersDyn.map(o => {
+                const g = db.garages.find(x => x.id === o.garageId);
+                const statusColor = o._paymentStatus === 'Paid' ? 'bg-green-100 text-green-700' : (o._paymentStatus === 'Partial' ? 'bg-blue-100 text-blue-700' : 'bg-orange-100 text-orange-700');
+                return `
+                <div class="bg-white dark:bg-gray-800 p-3 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700">
+                    <div class="flex justify-between items-start mb-2 border-b border-gray-50 dark:border-gray-700 pb-2">
+                        <div><h3 class="font-bold text-sm">${g ? esc(g.name) : 'Unknown Shop'}</h3><p class="text-[10px] text-gray-400">${formatDate(o.timestamp)}</p></div>
+                        <div class="flex space-x-1 items-center"><span class="text-[10px] px-2 py-1 rounded-full mr-1 ${statusColor}">${o._paymentStatus}</span><button onclick="editOrder('${o.id}')" class="text-blue-500 text-xs p-2"><i class="fa-solid fa-pen"></i></button><button onclick="deleteOrder('${o.id}')" class="text-red-500 text-xs p-2"><i class="fa-solid fa-trash"></i></button></div>
+                    </div>
+                    <div class="text-xs space-y-1 mb-2">${o.items.map(i => `<div class="flex justify-between text-gray-600 dark:text-gray-400"><span>${i.qty}x ${esc(i.name)}</span> <span>${formatMoney(i.price * i.qty)}</span></div>`).join('')}</div>
+                    <div class="flex justify-between items-center pt-2"><span class="text-xs text-gray-500">Paid: ${formatMoney(o._totalPaidDyn)}</span><span class="font-bold text-lube-600">Total: ${formatMoney(o.total)}</span></div>
+                </div>`;
+            }).join('');
         }
 
         function openOrderModal() {
-            if(db.garages.length === 0 || db.products.length === 0) {
-                showToast("Please add at least one shop and product first.", "error");
-                return;
-            }
-            document.getElementById('form-order').reset();
-            document.getElementById('order-id').value = '';
+            if(db.garages.length === 0 || db.products.length === 0) { showToast("Add shop and product first.", "error"); return; }
+            document.getElementById('form-order').reset(); document.getElementById('order-id').value = '';
             
-            populateRouteSelect('order-route-filter');
-            document.getElementById('order-route-filter').value = '';
-            filterOrderShops();
+            const garageSelect = document.getElementById('order-garage');
+            garageSelect.disabled = false;
+
+            populateRouteSelect('order-route-filter'); filterOrderShops();
+            document.getElementById('order-items-container').innerHTML = ''; addOrderItemRow(); calculateOrderTotal();
             
-            document.getElementById('order-items-container').innerHTML = '';
-            addOrderItemRow(); // Add first empty row
-            calculateOrderTotal();
-            document.getElementById('modal-order-title').innerText = 'Create Order';
-            openModal('modal-order');
+            document.getElementById('order-pay-label').innerText = 'Amount Paid Now (₹)';
+            document.getElementById('order-linked-payments').classList.add('hidden');
+            
+            document.getElementById('modal-order-title').innerText = 'Create Order'; openModal('modal-order');
         }
 
         function editOrder(id) {
-            const o = db.orders.find(x => x.id === id);
-            if(!o) return;
-            
+            const o = db.orders.find(x => x.id === id); if(!o) return;
             document.getElementById('order-id').value = o.id;
-            
             const g = db.garages.find(x => x.id === o.garageId);
-            populateRouteSelect('order-route-filter', g ? g.routeId : '');
-            filterOrderShops();
+            populateRouteSelect('order-route-filter', g ? g.routeId : ''); filterOrderShops(); 
             
-            document.getElementById('order-garage').value = o.garageId;
+            const garageSelect = document.getElementById('order-garage');
+            garageSelect.value = o.garageId;
             
-            document.getElementById('order-amount-paid').value = o.amountPaid || 0;
-            document.getElementById('order-pay-method').value = o.paymentMethod || 'None';
+            document.getElementById('order-pay-label').innerText = 'Add New Payment (₹)';
+            document.getElementById('order-amount-paid').value = 0;
             
-            const container = document.getElementById('order-items-container');
-            container.innerHTML = '';
+            const linked = db.collections.filter(c => c.orderId === o.id).reduce((sum,c)=>sum+c.amount,0);
+            const linkText = document.getElementById('order-linked-payments');
+            if(linked > 0) { 
+                linkText.innerText = `Previously paid direct to order: ₹${linked}. Shop transfer disabled.`; 
+                linkText.classList.remove('hidden'); 
+                garageSelect.disabled = true;
+            } else { 
+                linkText.classList.add('hidden'); 
+                garageSelect.disabled = false;
+            }
+
+            const container = document.getElementById('order-items-container'); container.innerHTML = '';
             o.items.forEach(item => addOrderItemRow(item));
-            
-            calculateOrderTotal();
-            document.getElementById('modal-order-title').innerText = 'Edit Order';
-            openModal('modal-order');
+            calculateOrderTotal(); document.getElementById('modal-order-title').innerText = 'Edit Order'; openModal('modal-order');
         }
 
         function addOrderItemRow(existingItem = null) {
-            const container = document.getElementById('order-items-container');
-            
-            const productOptions = '<option value="" data-price="0" data-buyprice="0">Select...</option>' + 
-                db.products.map(p => {
-                    let pPrice = p.price;
-                    let pBuyPrice = p.buyPrice || 0;
-                    if (existingItem && existingItem.productId === p.id) {
-                        pPrice = existingItem.price;
-                        pBuyPrice = existingItem.buyPrice || p.buyPrice || 0;
-                    }
-                    let selected = (existingItem && existingItem.productId === p.id) ? 'selected' : '';
-                    return `<option value="${p.id}" data-price="${pPrice}" data-buyprice="${pBuyPrice}" data-name="${p.name}" ${selected}>${p.name} (${formatMoney(pPrice)})</option>`;
-                }).join('');
-            
-            let deletedProductOption = '';
-            if (existingItem && !db.products.find(p => p.id === existingItem.productId)) {
-                deletedProductOption = `<option value="${existingItem.productId}" data-price="${existingItem.price}" data-buyprice="${existingItem.buyPrice || 0}" data-name="${existingItem.name}" selected>${existingItem.name} (Deleted) - ${formatMoney(existingItem.price)}</option>`;
-            }
-            
-            const div = document.createElement('div');
-            div.className = 'flex space-x-2 items-center order-item-row';
-            div.innerHTML = `
-                <select class="order-product-select flex-1 border dark:border-gray-600 dark:bg-gray-700 rounded p-1.5 text-xs outline-none" required>
-                    ${deletedProductOption}
-                    ${productOptions}
-                </select>
-                <input type="number" class="order-qty-input w-16 border dark:border-gray-600 dark:bg-gray-700 rounded p-1.5 text-xs text-center outline-none" value="${existingItem ? existingItem.qty : 1}" min="1" required>
-                <button type="button" onclick="this.parentElement.remove(); calculateOrderTotal();" class="text-red-500 p-1"><i class="fa-solid fa-xmark"></i></button>
-            `;
-            container.appendChild(div);
+            const productOptions = '<option value="" data-price="0" data-buyprice="0">Select...</option>' + db.products.map(p => {
+                let pPrice = p.price, pBuy = p.buyPrice || 0, sel = '';
+                if (existingItem && existingItem.productId === p.id) { pPrice = existingItem.price; pBuy = existingItem.buyPrice || pBuy; sel = 'selected'; }
+                return `<option value="${p.id}" data-price="${pPrice}" data-buyprice="${pBuy}" data-name="${esc(p.name)}" ${sel}>${esc(p.name)} (${formatMoney(pPrice)})</option>`;
+            }).join('');
+            const div = document.createElement('div'); div.className = 'flex space-x-2 items-center order-item-row';
+            div.innerHTML = `<select class="order-product-select flex-1 border dark:border-gray-600 dark:bg-gray-700 rounded p-1.5 text-xs outline-none" required>${existingItem && !db.products.find(p => p.id === existingItem.productId) ? `<option value="${existingItem.productId}" data-price="${existingItem.price}" data-buyprice="${existingItem.buyPrice||0}" data-name="${esc(existingItem.name)}" selected>${esc(existingItem.name)} (Del) - ${formatMoney(existingItem.price)}</option>` : ''}${productOptions}</select><input type="number" class="order-qty-input w-16 border dark:border-gray-600 dark:bg-gray-700 rounded p-1.5 text-xs text-center outline-none" value="${existingItem ? existingItem.qty : 1}" min="1" required><button type="button" onclick="this.parentElement.remove(); calculateOrderTotal();" class="text-red-500 p-1"><i class="fa-solid fa-xmark"></i></button>`;
+            document.getElementById('order-items-container').appendChild(div);
         }
 
         function calculateOrderTotal() {
             let total = 0;
             document.querySelectorAll('.order-item-row').forEach(row => {
-                const select = row.querySelector('.order-product-select');
-                const qty = parseInt(row.querySelector('.order-qty-input').value) || 0;
-                const price = select.options[select.selectedIndex] ? parseFloat(select.options[select.selectedIndex].dataset.price) : 0;
-                total += (price * qty);
+                const select = row.querySelector('.order-product-select'); const qty = parseInt(row.querySelector('.order-qty-input').value) || 0;
+                total += (select.options[select.selectedIndex] ? parseFloat(select.options[select.selectedIndex].dataset.price) : 0) * qty;
             });
             document.getElementById('order-total-display').innerText = formatMoney(total);
             return total;
         }
 
-        function revertOrderStock(order) {
-            if(!order || !order.items) return;
-            order.items.forEach(item => {
-                const p = db.products.find(x => x.id === item.productId);
-                if(p) p.stock += item.qty;
-            });
-        }
-
-        function applyOrderStock(order) {
-            if(!order || !order.items) return;
-            order.items.forEach(item => {
-                const p = db.products.find(x => x.id === item.productId);
-                if(p) p.stock = Math.max(0, p.stock - item.qty);
-            });
-        }
-
         function saveOrder(e) {
             e.preventDefault();
             const id = document.getElementById('order-id').value;
-            const garageId = document.getElementById('order-garage').value;
-            const amountPaid = parseFloat(document.getElementById('order-amount-paid').value) || 0;
-            const paymentMethod = document.getElementById('order-pay-method').value;
-
-            if(!garageId) { showToast("Shop is required", "error"); return; }
-            if(amountPaid < 0) { showToast("Invalid payment amount", "error"); return; }
-
-            const items = [];
-            let valid = true;
-            document.querySelectorAll('.order-item-row').forEach(row => {
-                const select = row.querySelector('.order-product-select');
-                const qty = parseInt(row.querySelector('.order-qty-input').value) || 0;
-                if(!select.value || qty <= 0) valid = false;
-                
-                const opt = select.options[select.selectedIndex];
-                items.push({
-                    productId: select.value,
-                    name: opt.dataset.name,
-                    price: parseFloat(opt.dataset.price),
-                    buyPrice: parseFloat(opt.dataset.buyprice),
-                    qty: qty
-                });
-            });
-
-            if(!valid || items.length === 0) {
-                showToast("Please select products and set quantities > 0.", "error");
-                return;
-            }
-
-            const total = calculateOrderTotal();
-            const outstandingAmount = total - amountPaid;
-            const paymentStatus = outstandingAmount <= 0 ? 'Paid' : (amountPaid > 0 ? 'Partial' : 'Unpaid');
-            const totalProfit = items.reduce((sum, item) => sum + ((item.price - item.buyPrice) * item.qty), 0);
-            
             const oldOrder = id ? db.orders.find(o => o.id === id) : null;
             
-            const newOrder = {
-                id: id || generateId(),
-                garageId,
-                items,
-                total,
-                amountPaid,
-                outstandingAmount,
-                paymentStatus,
-                paymentMethod,
-                totalProfit,
-                timestamp: oldOrder ? oldOrder.timestamp : Date.now()
-            };
+            const garageId = document.getElementById('order-garage').disabled && oldOrder ? oldOrder.garageId : document.getElementById('order-garage').value;
+            const newPayment = parseFloat(document.getElementById('order-amount-paid').value) || 0;
+            
+            if(!garageId) { showToast("Shop is required", "error"); return; }
+            if(newPayment < 0) { showToast("Invalid payment", "error"); return; }
 
-            // Safely compute net stock changes without double deduction
-            if (oldOrder) revertOrderStock(oldOrder);
-            applyOrderStock(newOrder);
-
-            if (oldOrder) {
-                const idx = db.orders.findIndex(x => x.id === id);
-                db.orders[idx] = newOrder;
-                showToast("Order Updated!");
-            } else {
-                db.orders.push(newOrder);
-                showToast("Order Created!");
+            const linkedPaymentsCount = id ? db.collections.filter(c => c.orderId === id).reduce((s,c)=>s+c.amount,0) : 0;
+            if (id && oldOrder && oldOrder.garageId !== garageId && linkedPaymentsCount > 0) {
+                showToast("Cannot change shop for an order with existing linked payments.", "error"); return;
             }
 
-            saveData();
-            closeAllModals();
+            const items = [];
+            
+            const stockMap = {}; db.products.forEach(p => stockMap[p.id] = p.stock);
+            if (oldOrder) oldOrder.items.forEach(i => { if(stockMap[i.productId] !== undefined) stockMap[i.productId] += i.qty; });
+            
+            let stockError = null;
+            document.querySelectorAll('.order-item-row').forEach(row => {
+                const select = row.querySelector('.order-product-select'); const qty = parseInt(row.querySelector('.order-qty-input').value) || 0;
+                if(!select.value || qty <= 0) return;
+                const opt = select.options[select.selectedIndex]; const pId = select.value;
+                items.push({ productId: pId, name: opt.dataset.name, price: parseFloat(opt.dataset.price), buyPrice: parseFloat(opt.dataset.buyprice), qty: qty });
+                if (stockMap[pId] !== undefined) {
+                    stockMap[pId] -= qty;
+                    if (stockMap[pId] < 0) stockError = `Insufficient stock for ${opt.dataset.name}`;
+                }
+            });
+
+            if(items.length === 0) { showToast("Valid products required.", "error"); return; }
+            if(stockError) { showToast(stockError, "error"); return; }
+
+            const newOrder = {
+                id: id || generateId(), garageId, items,
+                total: calculateOrderTotal(), totalProfit: items.reduce((sum, item) => sum + ((item.price - item.buyPrice) * item.qty), 0),
+                timestamp: oldOrder ? oldOrder.timestamp : Date.now(), _legacyPaymentMigrated: true
+            };
+
+            const backupDB = deepClone(db);
+
+            db.products.forEach(p => { if (stockMap[p.id] !== undefined) p.stock = stockMap[p.id]; });
+            id ? db.orders[db.orders.findIndex(x => x.id === id)] = newOrder : db.orders.push(newOrder);
+
+            if (newPayment > 0) {
+                db.collections.push({ id: generateId(), garageId: garageId, orderId: newOrder.id, amount: newPayment, paymentMethod: document.getElementById('order-pay-method').value, note: 'Order direct payment', timestamp: Date.now() });
+            }
+
+            if(saveData()) { showToast(id ? "Order Updated!" : "Order Created!"); closeAllModals(); } 
+            else { db = backupDB; }
         }
 
         function deleteOrder(id) {
-            showConfirm("Delete this order? Stock will be restored and shop balance adjusted automatically.", () => {
+            const linked = db.collections.filter(c => c.orderId === id);
+            if(linked.length > 0) { showToast("Error: Order has linked payments. Delete payments in Collections first.", "error"); return; }
+            
+            showConfirm("Delete order? Stock is atomically restored.", () => {
                 const order = db.orders.find(o => o.id === id);
                 if (order) {
-                    revertOrderStock(order);
+                    const backupDB = deepClone(db);
+                    
+                    order.items.forEach(i => { const p = db.products.find(x => x.id === i.productId); if(p) p.stock += i.qty; });
                     db.orders = db.orders.filter(o => o.id !== id);
-                    saveData();
-                    showToast("Order deleted securely");
+                    
+                    if(saveData()) { showToast("Order safely deleted"); } 
+                    else { db = backupDB; }
                 }
             });
         }
 
-        // --- COLLECTIONS ---
+        function filterCollectionShops() {
+            const routeId = document.getElementById('collection-route-filter').value; const select = document.getElementById('collection-garage'); const current = select.value;
+            select.innerHTML = '<option value="">-- Select Shop --</option>' + (routeId ? db.garages.filter(g => g.routeId === routeId) : db.garages).map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join('');
+            if (db.garages.find(g => g.id === current)) select.value = current;
+        }
+
         function renderCollections() {
             const list = document.getElementById('list-collections');
-            if(db.collections.length === 0) {
-                list.innerHTML = `<div class="text-center py-8 text-gray-400"><p>No collections recorded.</p></div>`;
-                return;
-            }
-            const sorted = [...db.collections].sort((a,b) => b.timestamp - a.timestamp);
-            list.innerHTML = sorted.map(c => {
+            if(db.collections.length === 0) { list.innerHTML = `<div class="text-center py-8 text-gray-400"><p>No collections recorded.</p></div>`; return; }
+            list.innerHTML = [...db.collections].sort((a,b) => b.timestamp - a.timestamp).map(c => {
                 const g = db.garages.find(x => x.id === c.garageId);
-                return `
-                <div class="bg-white dark:bg-gray-800 p-3 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 flex justify-between items-center">
-                    <div>
-                        <h3 class="font-bold text-sm">${g ? g.name : 'Unknown Shop'}</h3>
-                        <p class="text-[10px] text-gray-500">${formatDate(c.timestamp)} &bull; ${c.paymentMethod || 'Cash'}</p>
-                        ${c.note ? `<p class="text-[10px] text-gray-400 italic mt-0.5">${c.note}</p>` : ''}
-                    </div>
-                    <div class="flex items-center space-x-3">
-                        <span class="font-bold text-green-500">+${formatMoney(c.amount)}</span>
-                        <button onclick="deleteCollection('${c.id}')" class="text-red-500 text-xs p-2"><i class="fa-solid fa-trash"></i></button>
-                    </div>
+                return `<div class="bg-white dark:bg-gray-800 p-3 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 flex justify-between items-center">
+                    <div><h3 class="font-bold text-sm">${g ? esc(g.name) : 'Unknown Shop'}</h3><p class="text-[10px] text-gray-500">${formatDate(c.timestamp)} &bull; ${esc(c.paymentMethod) || 'Cash'}</p>${c.note ? `<p class="text-[10px] text-gray-400 italic mt-0.5">${esc(c.note)}</p>` : ''}</div>
+                    <div class="flex items-center space-x-3"><span class="font-bold text-green-500">+${formatMoney(c.amount)}</span><button onclick="deleteCollection('${c.id}')" class="text-red-500 text-xs p-2"><i class="fa-solid fa-trash"></i></button></div>
                 </div>`;
             }).join('');
         }
 
         function saveCollection(e) {
             e.preventDefault();
-            const garageId = document.getElementById('collection-garage').value;
-            const amount = parseFloat(document.getElementById('collection-amount').value);
+            const col = { id: document.getElementById('collection-id').value || generateId(), garageId: document.getElementById('collection-garage').value, amount: parseFloat(document.getElementById('collection-amount').value), paymentMethod: document.getElementById('collection-method').value || 'Cash', note: document.getElementById('collection-note').value || '', timestamp: Date.now() };
+            if(!col.garageId) { showToast("Shop is required", "error"); return; }
+            if(col.amount <= 0 || isNaN(col.amount)) { showToast("Invalid amount", "error"); return; }
             
-            if(!garageId) { showToast("Shop is required", "error"); return; }
-            if(amount <= 0 || isNaN(amount)) { showToast("Invalid amount", "error"); return; }
-            
-            const col = {
-                id: document.getElementById('collection-id').value || generateId(),
-                garageId: garageId,
-                amount: amount,
-                paymentMethod: document.getElementById('collection-method').value || 'Cash',
-                note: document.getElementById('collection-note').value || '',
-                timestamp: Date.now()
-            };
+            const backupDB = deepClone(db);
             db.collections.push(col);
-            saveData();
-            showToast("Payment recorded successfully");
-            closeAllModals();
+            if(saveData()) { showToast("Payment recorded successfully"); closeAllModals(); } else { db = backupDB; }
+        }
+        function deleteCollection(id) { 
+            showConfirm("Delete this payment? This reinstates shop debt.", () => { 
+                const backupDB = deepClone(db);
+                db.collections = db.collections.filter(c => c.id !== id); 
+                if(saveData()) { showToast("Collection removed"); } else { db = backupDB; }
+            }); 
         }
 
-        function deleteCollection(id) {
-            showConfirm("Delete this payment? This will increase the shop's outstanding balance.", () => {
-                db.collections = db.collections.filter(c => c.id !== id);
-                saveData();
-                showToast("Collection removed");
-            });
-        }
-
-        // --- EXPENSES ---
         function renderExpenses() {
-            const list = document.getElementById('list-expenses');
-            if(db.expenses.length === 0) {
-                list.innerHTML = `<div class="text-center py-8 text-gray-400"><p>No expenses recorded.</p></div>`;
-                return;
-            }
-            const sorted = [...db.expenses].sort((a,b) => b.timestamp - a.timestamp);
-            list.innerHTML = sorted.map(ex => `
-                <div class="bg-white dark:bg-gray-800 p-3 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 flex justify-between items-center">
-                    <div>
-                        <h3 class="font-bold text-sm text-gray-800 dark:text-gray-200">${ex.desc}</h3>
-                        <p class="text-[10px] text-gray-500">${formatDate(ex.timestamp)}</p>
-                    </div>
-                    <div class="flex items-center space-x-3">
-                        <span class="font-bold text-orange-500">${formatMoney(ex.amount)}</span>
-                        <button onclick="deleteExpense('${ex.id}')" class="text-red-500 text-xs p-2"><i class="fa-solid fa-trash"></i></button>
-                    </div>
-                </div>`).join('');
+            document.getElementById('list-expenses').innerHTML = db.expenses.length === 0 ? `<div class="text-center py-8 text-gray-400"><p>No expenses recorded.</p></div>` : [...db.expenses].sort((a,b) => b.timestamp - a.timestamp).map(ex => `<div class="bg-white dark:bg-gray-800 p-3 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 flex justify-between items-center"><div><h3 class="font-bold text-sm text-gray-800 dark:text-gray-200">${esc(ex.desc)}</h3><p class="text-[10px] text-gray-500">${formatDate(ex.timestamp)}</p></div><div class="flex items-center space-x-3"><span class="font-bold text-orange-500">${formatMoney(ex.amount)}</span><button onclick="deleteExpense('${ex.id}')" class="text-red-500 text-xs p-2"><i class="fa-solid fa-trash"></i></button></div></div>`).join('');
         }
-
-        function saveExpense(e) {
-            e.preventDefault();
-            const ex = {
-                id: document.getElementById('expense-id').value || generateId(),
-                desc: document.getElementById('expense-desc').value,
-                amount: parseFloat(document.getElementById('expense-amount').value),
-                timestamp: Date.now()
-            };
-            db.expenses.push(ex);
-            saveData();
-            showToast("Expense added");
-            closeAllModals();
-        }
-
-        function deleteExpense(id) {
-            showConfirm("Delete this expense?", () => {
-                db.expenses = db.expenses.filter(e => e.id !== id);
-                saveData();
-                showToast("Expense deleted");
-            });
-        }
-
-        // --- MODAL MANAGEMENT ---
-        function openModal(id) {
-            document.getElementById('modal-overlay').classList.remove('hidden');
-            document.getElementById('modals-container').classList.remove('hidden');
+        function saveExpense(e) { 
+            e.preventDefault(); const amount = parseFloat(document.getElementById('expense-amount').value); 
+            if(amount < 0 || isNaN(amount)) { showToast("Invalid amount", "error"); return; } 
             
-            document.querySelectorAll('.modal-card').forEach(m => m.classList.add('hidden'));
-            document.getElementById(id).classList.remove('hidden');
+            const backupDB = deepClone(db);
+            db.expenses.push({ id: document.getElementById('expense-id').value || generateId(), desc: document.getElementById('expense-desc').value, amount: amount, timestamp: Date.now() }); 
+            if(saveData()){ showToast("Expense added"); closeAllModals(); } else { db = backupDB; } 
+        }
+        function deleteExpense(id) { 
+            showConfirm("Delete expense?", () => { 
+                const backupDB = deepClone(db);
+                db.expenses = db.expenses.filter(e => e.id !== id); 
+                if(saveData()) { showToast("Expense deleted"); } else { db = backupDB; }
+            }); 
+        }
 
-            // Form specific initializations
+        function openModal(id) {
+            document.getElementById('modal-overlay').classList.remove('hidden'); document.getElementById('modals-container').classList.remove('hidden'); document.querySelectorAll('.modal-card').forEach(m => m.classList.add('hidden')); document.getElementById(id).classList.remove('hidden');
             if(id === 'modal-garage') populateRouteSelect('garage-route', document.getElementById('garage-route').value);
-            if(id === 'modal-collection') {
-                populateRouteSelect('collection-route-filter');
-                document.getElementById('collection-route-filter').value = '';
-                filterCollectionShops();
-                document.getElementById('form-collection').reset();
-            }
+            if(id === 'modal-collection') { populateRouteSelect('collection-route-filter'); document.getElementById('collection-route-filter').value = ''; filterCollectionShops(); document.getElementById('form-collection').reset(); }
             if(id === 'modal-route' && !document.getElementById('route-id').value) document.getElementById('form-route').reset();
             if(id === 'modal-product' && !document.getElementById('product-id').value) document.getElementById('form-product').reset();
             if(id === 'modal-expense') document.getElementById('form-expense').reset();
             if(id === 'modal-reset') document.getElementById('reset-verify').value = '';
         }
-
-        function closeAllModals() {
-            document.getElementById('modal-overlay').classList.add('hidden');
-            document.getElementById('modals-container').classList.add('hidden');
-            
-            // Clear all hidden ID fields to reset state
-            ['garage-id', 'route-id', 'product-id', 'order-id', 'collection-id', 'expense-id'].forEach(id => {
-                const el = document.getElementById(id);
-                if(el) el.value = '';
-            });
-        }
-
-        // --- SETTINGS & DATA MGMT ---
-        function toggleDarkMode() {
-            db.settings.darkMode = !db.settings.darkMode;
-            applyTheme();
-            saveData();
-            updateChart();
-        }
-
-        function applyTheme() {
-            const html = document.documentElement;
-            const icon = document.getElementById('theme-icon');
-            if (db.settings.darkMode) {
-                html.classList.add('dark');
-                icon.classList.replace('fa-moon', 'fa-sun');
-            } else {
-                html.classList.remove('dark');
-                icon.classList.replace('fa-sun', 'fa-moon');
-            }
-        }
-
+        function closeAllModals() { document.getElementById('modal-overlay').classList.add('hidden'); document.getElementById('modals-container').classList.add('hidden'); ['garage-id', 'route-id', 'product-id', 'order-id', 'collection-id', 'expense-id'].forEach(id => { const el = document.getElementById(id); if(el) el.value = ''; }); }
+        
+        function toggleDarkMode() { db.settings.darkMode = !db.settings.darkMode; applyTheme(); saveData(); updateChart(); }
+        function applyTheme() { const html = document.documentElement, icon = document.getElementById('theme-icon'); if (db.settings.darkMode) { html.classList.add('dark'); icon.classList.replace('fa-moon', 'fa-sun'); } else { html.classList.remove('dark'); icon.classList.replace('fa-sun', 'fa-moon'); } }
+        
         function exportData() {
             const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(db));
-            const dlAnchorElem = document.createElement('a');
-            dlAnchorElem.setAttribute("href", dataStr);
-            dlAnchorElem.setAttribute("download", `LubeTrack_Backup_${new Date().toISOString().slice(0,10)}.json`);
-            dlAnchorElem.click();
+            const dlAnchorElem = document.createElement('a'); dlAnchorElem.setAttribute("href", dataStr); dlAnchorElem.setAttribute("download", `LubeTrack_Backup_${new Date().toISOString().slice(0,10)}.json`); dlAnchorElem.click();
         }
-
         function importData(event) {
-            const file = event.target.files[0];
-            if (!file) return;
+            const file = event.target.files[0]; if (!file) return;
             const reader = new FileReader();
             reader.onload = function(e) {
                 try {
-                    const imported = JSON.parse(e.target.result);
-                    if(imported.garages && imported.settings) {
-                        db = imported;
-                        saveData();
-                        applyTheme();
-                        showToast("Data Imported Successfully");
-                        navigate('settings', 'Settings');
-                    } else {
-                        showToast("Invalid backup file", "error");
-                    }
-                } catch(err) {
-                    showToast("Error reading file", "error");
-                }
+                    let imp = JSON.parse(e.target.result);
+                    if(!validateSchema(imp)) throw new Error("Invalid format or malformed data inside the file.");
+
+                    const backupDB = deepClone(db); 
+                    db = runMigration(imp); 
+                    
+                    if(saveData()) { applyTheme(); showToast("Data Imported Successfully"); navigate('settings', 'Settings'); } 
+                    else { db = backupDB; }
+                } catch(err) { showToast("Error: " + err.message, "error"); }
+                finally { event.target.value = ''; }
             };
             reader.readAsText(file);
         }
+        function factoryReset() { if(document.getElementById('reset-verify').value === 'DELETE') { localStorage.removeItem(DB_KEY); location.reload(); } else { showToast("Type DELETE to confirm", "error"); } }
 
-        function factoryReset() {
-            const verify = document.getElementById('reset-verify').value;
-            if(verify === 'DELETE') {
-                localStorage.removeItem(DB_KEY);
-                location.reload();
-            } else {
-                showToast("Type DELETE to confirm", "error");
-            }
-        }
-
-        // --- INIT ---
         window.onload = initApp;
-
     </script>
 </body>
 </html>
